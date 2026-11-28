@@ -1,0 +1,2837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Ice & Fire - EZO Smart POS & Billing</title>
+
+  <!-- PWA & Mobile Web App Meta -->
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Ice & Fire">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="shortcut icon" href="/icon-192.png">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ezo: {
+              navy: '#0f172a',
+              dark: '#1e293b',
+              blue: '#2563eb',
+              blueHover: '#1d4ed8',
+              green: '#16a34a',
+              greenHover: '#15803d',
+              accent: '#3b82f6',
+              bg: '#f8fafc',
+              border: '#e2e8f0',
+              text: '#334155'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap');
+    
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Thermal Receipt Print Styling */
+    @media print {
+      body * {
+        visibility: hidden !important;
+      }
+      #ezoPrintableReceipt, #ezoPrintableReceipt * {
+        visibility: visible !important;
+      }
+      #ezoPrintableReceipt {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: white !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .receipt-paper {
+        max-width: 76mm !important;
+        width: 100% !important;
+        margin: 0 auto !important;
+        padding: 6px !important;
+        font-size: 11px !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 flex flex-col h-screen overflow-hidden select-none">
+
+  <!-- ================= EZO SIGNATURE TOP APP HEADER ================= -->
+  <header class="bg-slate-900 border-b border-slate-800 text-white px-3 md:px-5 py-2.5 flex items-center justify-between shadow-md flex-shrink-0 z-30">
+    <div class="flex items-center space-x-3">
+      <!-- Ice & Fire Logo Badge -->
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-rose-600 via-amber-500 to-blue-600 flex items-center justify-center text-white shadow-md shadow-rose-600/30 flex-shrink-0">
+        <i data-lucide="flame" class="w-5 h-5"></i>
+      </div>
+      <div>
+        <div class="flex items-center gap-1.5">
+          <h1 id="headerCafeName" class="font-black text-sm md:text-base tracking-tight text-white leading-none">Ice & Fire</h1>
+          <span class="text-[9px] uppercase font-extrabold tracking-wider px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-400/30">EZO POS</span>
+        </div>
+        <p class="text-[10px] text-slate-400 font-medium mt-0.5 flex items-center gap-1">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          The Place of Taste • Quick Billing
+        </p>
+      </div>
+    </div>
+
+    <!-- EZO DESKTOP NAVIGATION TABS -->
+    <nav class="hidden md:flex items-center bg-slate-800 p-1 rounded-xl border border-slate-700/60 text-xs font-bold">
+      <button onclick="switchTab('pos')" id="tab-btn-pos" class="tab-btn active px-4 py-1.5 rounded-lg flex items-center gap-1.5 transition-all bg-blue-600 text-white shadow-xs">
+        <i data-lucide="zap" class="w-3.5 h-3.5"></i>
+        <span>Quick Bill</span>
+      </button>
+      <button onclick="switchTab('dashboard')" id="tab-btn-dashboard" class="tab-btn px-4 py-1.5 rounded-lg flex items-center gap-1.5 transition-all text-slate-400 hover:text-white">
+        <i data-lucide="bar-chart-2" class="w-3.5 h-3.5"></i>
+        <span>Day Book & Reports</span>
+      </button>
+      <button onclick="switchTab('inventory')" id="tab-btn-inventory" class="tab-btn px-4 py-1.5 rounded-lg flex items-center gap-1.5 transition-all text-slate-400 hover:text-white">
+        <i data-lucide="boxes" class="w-3.5 h-3.5"></i>
+        <span>Items & Stock</span>
+      </button>
+      <button onclick="switchTab('kitchen')" id="tab-btn-kitchen" class="tab-btn px-4 py-1.5 rounded-lg flex items-center gap-1.5 transition-all text-slate-400 hover:text-white">
+        <i data-lucide="cooking-pot" class="w-3.5 h-3.5"></i>
+        <span>Kitchen (KOT)</span>
+        <span id="kotBadge" class="hidden ml-1 px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[9px] font-bold">0</span>
+      </button>
+      <button onclick="switchTab('orders')" id="tab-btn-orders" class="tab-btn px-4 py-1.5 rounded-lg flex items-center gap-1.5 transition-all text-slate-400 hover:text-white">
+        <i data-lucide="receipt" class="w-3.5 h-3.5"></i>
+        <span>Invoices</span>
+      </button>
+    </nav>
+
+    <!-- RIGHT HEADER STATS & ACTION -->
+    <div class="flex items-center space-x-2 sm:space-x-2.5">
+      <!-- WhatsApp Cloud API Status & Settings Trigger -->
+      <button onclick="openWhatsAppModal()" id="headerWaBtn" class="px-2.5 sm:px-3 py-1.5 rounded-xl border border-emerald-500/30 bg-emerald-950/40 hover:bg-emerald-900/60 text-emerald-300 text-xs font-bold shadow-xs flex items-center gap-1.5 transition active:scale-95" title="Configure WhatsApp Cloud API">
+        <span id="waStatusDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+        <i data-lucide="message-circle" class="w-3.5 h-3.5 text-emerald-400"></i>
+        <span id="waStatusText" class="hidden sm:inline">WhatsApp API</span>
+      </button>
+
+      <!-- Quick Today Sales Counter Badge -->
+      <div class="hidden md:flex items-center gap-2 bg-slate-800/80 border border-slate-700 px-3 py-1.5 rounded-xl">
+        <span class="text-[10px] uppercase font-bold text-slate-400">Today:</span>
+        <span id="headerTodaySales" class="font-mono font-extrabold text-xs text-emerald-400">₹0.00</span>
+      </div>
+
+      <!-- Quick Add Item Button -->
+      <button onclick="openProductModal()" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-xs flex items-center gap-1.5 transition active:scale-95">
+        <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+        <span class="hidden sm:inline">New Item</span>
+      </button>
+
+      <!-- Install App Button (PWA) -->
+      <button onclick="openInstallModal()" id="headerInstallBtn" class="px-2.5 sm:px-3 py-1.5 rounded-xl border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 text-xs font-bold shadow-xs flex items-center gap-1.5 transition active:scale-95" title="Install App to Mobile Screen">
+        <i data-lucide="smartphone" class="w-3.5 h-3.5 text-amber-400"></i>
+        <span class="hidden sm:inline">Install App</span>
+      </button>
+
+      <button onclick="refreshCurrentTab()" title="Sync" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
+        <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- SMART PWA INSTALL BANNER (Appears on mobile browsers) -->
+  <div id="pwaBanner" class="hidden bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900 border-b border-blue-500/30 px-3 py-2 text-white flex items-center justify-between text-xs z-20 shadow-md">
+    <div class="flex items-center gap-2.5 overflow-hidden">
+      <img src="/icon-192.png" alt="App Icon" class="w-8 h-8 rounded-xl shadow border border-white/20 flex-shrink-0">
+      <div class="truncate">
+        <p class="font-bold text-xs text-white flex items-center gap-1.5">
+          Ice &amp; Fire POS
+          <span class="text-[9px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-1 py-0.2 rounded font-black">MOBILE APP</span>
+        </p>
+        <p class="text-[10px] text-slate-300 font-medium">Add to your home screen for quick billing</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2 flex-shrink-0">
+      <button onclick="openInstallModal()" class="px-3 py-1.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white rounded-xl font-bold text-xs shadow-md shadow-blue-600/30 flex items-center gap-1 transition active:scale-95">
+        <i data-lucide="smartphone" class="w-3.5 h-3.5"></i> Install
+      </button>
+      <button onclick="dismissPwaBanner()" class="text-slate-400 hover:text-white p-1 rounded-lg">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= MAIN APP WORKSPACE ================= -->
+  <main class="flex-1 overflow-hidden relative pb-14 md:pb-0">
+
+    <!-- ============================================================== -->
+    <!-- TAB 1: EZO QUICK BILLING SCREEN (CATALOG + BILL COUNTER) -->
+    <!-- ============================================================== -->
+    <section id="tab-pos" class="tab-content h-full flex flex-col md:flex-row overflow-hidden">
+      
+      <!-- LEFT SECTION: CATEGORIES & PRODUCT TILES WITH IN-CARD STEPPERS -->
+      <div class="flex-1 flex flex-col h-full overflow-hidden p-3 md:p-4">
+        
+        <!-- Search & Filter Header -->
+        <div class="bg-white rounded-2xl p-2.5 md:p-3 shadow-xs border border-slate-200 mb-3 flex items-center justify-between gap-3">
+          <!-- Search Bar -->
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
+            <input type="text" id="productSearchInput" oninput="filterProducts()" placeholder="Search dishes, drinks, momos, burger... (Press / to search)" class="w-full pl-9 pr-3 py-1.5 md:py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition">
+          </div>
+
+          <!-- Order Mode Toggle (Dine-in / Takeaway) -->
+          <div class="flex bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs font-bold flex-shrink-0">
+            <button onclick="setOrderType('dine-in')" id="type-btn-dine-in" class="type-btn active px-3 py-1 rounded-lg bg-white shadow-xs text-blue-600 transition">🍽️ Dine-In</button>
+            <button onclick="setOrderType('takeaway')" id="type-btn-takeaway" class="type-btn px-3 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition">🥡 Takeaway</button>
+          </div>
+        </div>
+
+        <!-- EZO Horizontal Category Chips Bar -->
+        <div class="flex items-center gap-2 overflow-x-auto pb-2 flex-shrink-0 scrollbar-none" id="categoryChips">
+          <!-- Rendered by JS -->
+        </div>
+
+        <!-- Product Cards Grid with EZO Stepper Buttons -->
+        <div class="flex-1 overflow-y-auto pr-1 mt-2">
+          <div id="productGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 md:gap-3.5 pb-24 md:pb-6">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT SECTION: EZO BILLING COUNTER TRAY (DESKTOP) -->
+      <div id="desktopCartSidebar" class="hidden md:flex w-80 lg:w-96 bg-white border-l border-slate-200 flex-col h-full shadow-lg z-20 flex-shrink-0">
+        <!-- Injected via mountCartTemplates() -->
+      </div>
+    </section>
+
+    <!-- ============================================================== -->
+    <!-- TAB 2: EZO DAY BOOK & BUSINESS REPORTS -->
+    <!-- ============================================================== -->
+    <section id="tab-dashboard" class="tab-content hidden h-full overflow-y-auto p-4 md:p-6 pb-20">
+      
+      <!-- Day Book Header -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div>
+          <h2 class="text-xl md:text-2xl font-black text-slate-900 flex items-center gap-2">
+            <i data-lucide="bar-chart-2" class="w-6 h-6 text-blue-600"></i>
+            Day Book & Sales Reports
+          </h2>
+          <p class="text-xs text-slate-400 mt-0.5">Real-time daily cash ledger, online collections, and ticket analytics</p>
+        </div>
+
+        <!-- Date Range Filter -->
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Quick Range Pills -->
+          <div class="flex bg-white p-1 rounded-xl border border-slate-200 text-xs font-bold shadow-xs">
+            <button onclick="changeDashboardPeriod('today')" id="period-btn-today" class="period-btn active px-3 py-1.5 rounded-lg bg-blue-600 text-white shadow-xs transition">Today</button>
+            <button onclick="changeDashboardPeriod('yesterday')" id="period-btn-yesterday" class="period-btn px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">Yesterday</button>
+            <button onclick="changeDashboardPeriod('week')" id="period-btn-week" class="period-btn px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">Week</button>
+            <button onclick="changeDashboardPeriod('month')" id="period-btn-month" class="period-btn px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">Month</button>
+            <button onclick="changeDashboardPeriod('all')" id="period-btn-all" class="period-btn px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">All Time</button>
+          </div>
+
+          <!-- Date Range Picker: From Date to To Date -->
+          <div class="flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-xl border border-slate-200 shadow-xs">
+            <i data-lucide="calendar-range" class="w-4 h-4 text-blue-600"></i>
+            <span class="text-[10px] uppercase font-bold text-slate-400">From:</span>
+            <input type="date" id="dashRangeStartDate" onchange="handleDashboardRangeChange()" class="text-xs font-bold text-slate-800 bg-transparent focus:outline-none cursor-pointer" title="Start date (From X)">
+            <span class="text-[10px] uppercase font-bold text-slate-400">To:</span>
+            <input type="date" id="dashRangeEndDate" onchange="handleDashboardRangeChange()" class="text-xs font-bold text-slate-800 bg-transparent focus:outline-none cursor-pointer" title="End date (To Y)">
+            <button onclick="clearDashboardDateRange()" id="dashRangeClearBtn" class="hidden text-slate-400 hover:text-rose-600 p-0.5 transition" title="Clear Date Range">
+              <i data-lucide="x" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+
+          <button onclick="fetchDashboardData()" title="Refresh" class="p-2 bg-white border border-slate-200 hover:bg-slate-50 text-slate-600 rounded-xl transition">
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- EZO KPI Metrics Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mb-6">
+        <!-- Net Sales -->
+        <div class="bg-white p-4 md:p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center justify-between">
+          <div>
+            <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Sales (<span id="dashPeriodLabel">Today</span>)</p>
+            <h3 id="dashStatSales" class="text-xl md:text-2xl font-black text-slate-900 font-mono mt-1">₹0.00</h3>
+            <p class="text-[10px] text-emerald-600 font-bold mt-1 flex items-center gap-1">
+              <i data-lucide="arrow-up-right" class="w-3 h-3"></i> Revenue collected
+            </p>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center flex-shrink-0">
+            <i data-lucide="indian-rupee" class="w-5 h-5"></i>
+          </div>
+        </div>
+
+        <!-- Invoices Count -->
+        <div class="bg-white p-4 md:p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center justify-between">
+          <div>
+            <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Invoices Issued</p>
+            <h3 id="dashStatOrders" class="text-xl md:text-2xl font-black text-slate-900 font-mono mt-1">0</h3>
+            <p class="text-[10px] text-slate-400 font-medium mt-1">Customer bills</p>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center flex-shrink-0">
+            <i data-lucide="receipt" class="w-5 h-5"></i>
+          </div>
+        </div>
+
+        <!-- Cash in Hand -->
+        <div class="bg-white p-4 md:p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center justify-between">
+          <div>
+            <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Cash Collection</p>
+            <h3 id="dashStatCash" class="text-xl md:text-2xl font-black text-slate-900 font-mono mt-1">₹0.00</h3>
+            <p class="text-[10px] text-slate-400 font-medium mt-1">Physical cash</p>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center flex-shrink-0">
+            <i data-lucide="banknote" class="w-5 h-5"></i>
+          </div>
+        </div>
+
+        <!-- Online / UPI -->
+        <div class="bg-white p-4 md:p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center justify-between">
+          <div>
+            <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">UPI / Card</p>
+            <h3 id="dashStatOnline" class="text-xl md:text-2xl font-black text-slate-900 font-mono mt-1">₹0.00</h3>
+            <p class="text-[10px] text-slate-400 font-medium mt-1">Digital payments</p>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center flex-shrink-0">
+            <i data-lucide="qr-code" class="w-5 h-5"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Payment Breakdown & Best Sellers -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
+        <!-- Payment Mode Share -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+          <h3 class="font-bold text-slate-800 text-sm mb-4 flex items-center gap-2">
+            <i data-lucide="wallet" class="w-4 h-4 text-blue-600"></i>
+            Payment Mode Share
+          </h3>
+          <div id="dashPaymentBreakdown" class="space-y-3">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Top Selling Dishes -->
+        <div class="lg:col-span-2 bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+          <h3 class="font-bold text-slate-800 text-sm mb-4 flex items-center gap-2">
+            <i data-lucide="award" class="w-4 h-4 text-amber-500"></i>
+            Top Selling Dishes & Combos
+          </h3>
+          <div id="dashTopProducts" class="space-y-3">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Day Book Itemized Invoices of the Selected Date -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden mb-6">
+        <div class="p-4 md:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/50">
+          <div>
+            <h3 class="font-black text-slate-900 text-sm md:text-base flex items-center gap-2">
+              <i data-lucide="receipt" class="w-5 h-5 text-blue-600"></i>
+              Bills Issued on <span id="dashOrdersDateLabel" class="text-blue-600 font-black">Today</span>
+            </h3>
+            <p class="text-[11px] text-slate-400">Detailed list of customer invoices recorded on this day</p>
+          </div>
+          <span id="dashOrdersCountBadge" class="text-xs font-mono font-bold px-3 py-1 rounded-xl bg-blue-50 text-blue-700 border border-blue-200 self-start sm:self-auto">
+            0 Bills
+          </span>
+        </div>
+
+        <div class="overflow-x-auto max-h-96">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead class="sticky top-0 bg-slate-50 border-b border-slate-200 text-slate-400 font-bold uppercase tracking-wider text-[10px] z-10">
+              <tr>
+                <th class="px-4 py-2.5">Bill #</th>
+                <th class="px-4 py-2.5">Time</th>
+                <th class="px-4 py-2.5">Customer</th>
+                <th class="px-4 py-2.5">Type</th>
+                <th class="px-4 py-2.5">Mode</th>
+                <th class="px-4 py-2.5 text-right">Amount</th>
+                <th class="px-4 py-2.5 text-center">Slip</th>
+              </tr>
+            </thead>
+            <tbody id="dashOrdersTableBody" class="divide-y divide-slate-100 font-medium">
+              <!-- Rendered by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================== -->
+    <!-- TAB 3: EZO ITEMS & STOCK MANAGEMENT (ADD / EDIT / DELETE WITH IMAGE) -->
+    <!-- ============================================================== -->
+    <section id="tab-inventory" class="tab-content hidden h-full overflow-y-auto p-4 md:p-6 pb-20">
+      
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="p-4 md:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/50">
+          <div>
+            <h3 class="font-black text-slate-900 text-base md:text-lg flex items-center gap-2">
+              <i data-lucide="boxes" class="w-5 h-5 text-blue-600"></i>
+              Ice & Fire Menu & Stock
+            </h3>
+            <p class="text-xs text-slate-400 mt-0.5">Manage dish pricing, live stock, photos, and availability</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="relative w-full sm:w-60">
+              <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5"></i>
+              <input type="text" id="inventorySearchInput" oninput="filterInventoryItems()" placeholder="Search menu..." class="w-full pl-8 pr-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+            <button onclick="openProductModal()" class="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-xs flex items-center gap-1.5 transition whitespace-nowrap">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Item
+            </button>
+          </div>
+        </div>
+
+        <!-- Inventory Items Table -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="bg-slate-50 border-b border-slate-200 text-slate-400 font-bold uppercase tracking-wider text-[11px]">
+              <tr>
+                <th class="px-4 py-3">Photo</th>
+                <th class="px-4 py-3">Dish / Item Name</th>
+                <th class="px-4 py-3">Category</th>
+                <th class="px-4 py-3 text-right">Price</th>
+                <th class="px-4 py-3 text-center">Stock</th>
+                <th class="px-4 py-3 text-center">Menu Status</th>
+                <th class="px-4 py-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="inventoryTableBody" class="divide-y divide-slate-100 font-medium">
+              <!-- Rendered by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ============================================================== -->
+    <!-- TAB 4: KITCHEN ORDER TICKETS (KOT) -->
+    <!-- ============================================================== -->
+    <section id="tab-kitchen" class="tab-content hidden h-full flex flex-col p-4 md:p-6 overflow-hidden">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 flex-shrink-0">
+        <div>
+          <h2 class="text-xl font-black text-slate-900 flex items-center gap-2">
+            <i data-lucide="cooking-pot" class="w-6 h-6 text-amber-600"></i>
+            Kitchen Order Display (KOT)
+          </h2>
+          <p class="text-xs text-slate-400 mt-0.5">Live order queue for the kitchen (Auto-syncs every 5s)</p>
+        </div>
+        <div class="flex items-center gap-2 self-start sm:self-auto">
+          <div class="flex bg-white p-1 rounded-xl border border-slate-200 text-xs font-bold">
+            <button onclick="filterKotStatus('all')" id="kot-filter-all" class="kot-filter-btn active px-3 py-1.5 rounded-lg bg-blue-600 text-white shadow-xs">All</button>
+            <button onclick="filterKotStatus('new')" id="kot-filter-new" class="kot-filter-btn px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900">New</button>
+            <button onclick="filterKotStatus('preparing')" id="kot-filter-preparing" class="kot-filter-btn px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900">Preparing</button>
+            <button onclick="filterKotStatus('ready')" id="kot-filter-ready" class="kot-filter-btn px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900">Ready</button>
+          </div>
+          <button onclick="fetchKitchenItems()" class="p-2 bg-white border border-slate-200 hover:bg-slate-50 text-slate-600 rounded-xl transition">
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- KOT Cards Grid -->
+      <div class="flex-1 overflow-y-auto pb-20 md:pb-6">
+        <div id="kitchenTicketsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================== -->
+    <!-- TAB 5: PAST INVOICES & ORDERS -->
+    <!-- ============================================================== -->
+    <section id="tab-orders" class="tab-content hidden h-full flex flex-col p-4 md:p-6 overflow-hidden">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 flex-shrink-0">
+        <div>
+          <h2 class="text-xl font-black text-slate-900 flex items-center gap-2">
+            <i data-lucide="receipt" class="w-6 h-6 text-emerald-600"></i>
+            Past Bills & Invoices
+          </h2>
+          <p class="text-xs text-slate-400 mt-0.5">Search invoices, re-send WhatsApp receipts, or reprint thermal bills</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="relative w-full sm:w-60">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
+            <input type="text" id="orderSearchInput" oninput="filterOrders()" placeholder="Search Bill # or phone..." class="w-full pl-9 pr-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-blue-500">
+          </div>
+          <!-- Filter by Date Range: From X to Y -->
+          <div class="flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-xl border border-slate-200 shadow-xs">
+            <i data-lucide="calendar-range" class="w-4 h-4 text-slate-400"></i>
+            <span class="text-[10px] uppercase font-bold text-slate-400">From:</span>
+            <input type="date" id="orderStartDateFilter" onchange="filterOrders()" class="text-xs font-bold text-slate-700 bg-transparent focus:outline-none cursor-pointer" title="From date">
+            <span class="text-[10px] uppercase font-bold text-slate-400">To:</span>
+            <input type="date" id="orderEndDateFilter" onchange="filterOrders()" class="text-xs font-bold text-slate-700 bg-transparent focus:outline-none cursor-pointer" title="To date">
+            <button onclick="clearOrderDateFilter()" id="orderDateClearBtn" class="hidden text-slate-400 hover:text-rose-600 p-0.5 transition" title="Clear date range">
+              <i data-lucide="x" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+          <button onclick="fetchOrders()" title="Refresh" class="p-2 bg-white border border-slate-200 hover:bg-slate-50 text-slate-600 rounded-xl transition">
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Orders Table -->
+      <div class="flex-1 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden flex flex-col">
+        <div class="overflow-y-auto flex-1">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="sticky top-0 bg-slate-50 border-b border-slate-200 text-slate-400 font-bold uppercase tracking-wider text-[11px] z-10">
+              <tr>
+                <th class="px-4 py-3">Bill #</th>
+                <th class="px-4 py-3">Date & Time</th>
+                <th class="px-4 py-3">Customer</th>
+                <th class="px-4 py-3">Type</th>
+                <th class="px-4 py-3">Mode</th>
+                <th class="px-4 py-3 text-right">Amount</th>
+                <th class="px-4 py-3 text-center">WhatsApp</th>
+                <th class="px-4 py-3 text-center">Status</th>
+                <th class="px-4 py-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="ordersTableBody" class="divide-y divide-slate-100 font-medium">
+              <!-- Rendered by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================= EZO MOBILE BOTTOM NAVIGATION ================= -->
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 px-2 py-2 flex items-center justify-around z-40 shadow-lg">
+    <button onclick="switchTab('pos')" id="mob-nav-pos" class="mob-nav-btn active flex flex-col items-center gap-1 text-blue-600 transition">
+      <i data-lucide="zap" class="w-5 h-5"></i>
+      <span class="text-[10px] font-bold">Quick Bill</span>
+    </button>
+    <button onclick="switchTab('dashboard')" id="mob-nav-dashboard" class="mob-nav-btn flex flex-col items-center gap-1 text-slate-400 hover:text-slate-800 transition">
+      <i data-lucide="bar-chart-2" class="w-5 h-5"></i>
+      <span class="text-[10px] font-bold">Day Book</span>
+    </button>
+    <button onclick="switchTab('inventory')" id="mob-nav-inventory" class="mob-nav-btn flex flex-col items-center gap-1 text-slate-400 hover:text-slate-800 transition">
+      <i data-lucide="boxes" class="w-5 h-5"></i>
+      <span class="text-[10px] font-bold">Items</span>
+    </button>
+    <button onclick="switchTab('kitchen')" id="mob-nav-kitchen" class="mob-nav-btn flex flex-col items-center gap-1 text-slate-400 hover:text-slate-800 transition relative">
+      <i data-lucide="cooking-pot" class="w-5 h-5"></i>
+      <span class="text-[10px] font-bold">Kitchen</span>
+      <span id="mobKotBadge" class="hidden absolute -top-1 -right-2 px-1 py-0.2 rounded-full bg-rose-500 text-white text-[9px] font-bold">0</span>
+    </button>
+    <button onclick="switchTab('orders')" id="mob-nav-orders" class="mob-nav-btn flex flex-col items-center gap-1 text-slate-400 hover:text-slate-800 transition">
+      <i data-lucide="receipt" class="w-5 h-5"></i>
+      <span class="text-[10px] font-bold">Bills</span>
+    </button>
+  </nav>
+
+  <!-- ================= EZO MOBILE FLOATING BILL TRAY TRIGGER ================= -->
+  <div id="mobileCartTrigger" class="md:hidden fixed bottom-16 left-3 right-3 z-30 transition-all transform translate-y-32 duration-300">
+    <button onclick="openMobileCartDrawer()" class="w-full bg-slate-900 text-white p-3.5 rounded-2xl shadow-xl flex items-center justify-between font-bold active:scale-[0.99] transition border border-slate-700">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl bg-blue-600 flex items-center justify-center text-white font-bold">
+          <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+        </div>
+        <div class="text-left">
+          <span id="mobCartCount" class="text-xs font-semibold text-slate-300">0 Items</span>
+          <div id="mobCartTotal" class="text-sm font-black font-mono text-white">₹0.00</div>
+        </div>
+      </div>
+      <span class="flex items-center gap-1 text-xs text-blue-400 font-bold uppercase tracking-wider">
+        View Bill <i data-lucide="chevron-right" class="w-4 h-4"></i>
+      </span>
+    </button>
+  </div>
+
+  <!-- ================= MOBILE SLIDE-UP BILL SHEET ================= -->
+  <div id="mobileCartModal" class="md:hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden transition-all">
+    <div class="absolute inset-x-0 bottom-0 top-10 bg-white rounded-t-3xl flex flex-col shadow-2xl overflow-hidden animate-slide-up">
+      <div id="mobileCartDrawerContent" class="flex-1 flex flex-col h-full overflow-hidden">
+        <!-- Injected via mountCartTemplates() -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= SHARED EZO BILLING COUNTER TEMPLATE ================= -->
+  <template id="cartUITemplate">
+    <!-- Header -->
+    <div class="p-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50 flex-shrink-0">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-blue-600"></span>
+          <h2 class="font-extrabold text-slate-900 text-sm">Active Bill</h2>
+          <span class="cart-order-meta text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200">DINE-IN</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="clearCart()" class="text-xs text-slate-400 hover:text-rose-600 font-semibold flex items-center gap-1 transition">
+          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Clear
+        </button>
+        <button class="md:hidden p-1.5 text-slate-400 hover:text-slate-700 rounded-lg" onclick="closeMobileCartDrawer()">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Customer Details Card -->
+    <div class="p-3 border-b border-slate-100 bg-blue-50/30 flex-shrink-0">
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Customer Mobile</label>
+          <input type="tel" class="cust-phone-input w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-semibold focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="9876543210">
+        </div>
+        <div>
+          <label class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Customer Name</label>
+          <input type="text" class="cust-name-input w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-semibold focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="Guest">
+        </div>
+      </div>
+    </div>
+
+    <!-- Itemized List -->
+    <div class="cart-items-container flex-1 overflow-y-auto p-3 space-y-2">
+      <!-- Empty placeholder -->
+    </div>
+
+    <!-- Total & Payment Mode (EZO Style) -->
+    <div class="p-3.5 border-t border-slate-200 bg-slate-50 space-y-3 flex-shrink-0">
+      <div class="space-y-1 text-xs">
+        <div class="flex justify-between text-slate-500 font-medium">
+          <span>Subtotal</span>
+          <span class="bill-subtotal font-mono font-bold text-slate-800">₹0.00</span>
+        </div>
+        <div class="flex items-center justify-between text-slate-500 font-medium">
+          <span>Discount (₹)</span>
+          <div class="w-20">
+            <input type="number" min="0" class="bill-discount-input w-full text-right px-2 py-0.5 bg-white border border-slate-200 rounded text-xs font-mono font-bold focus:outline-none focus:ring-1 focus:ring-blue-500" value="0">
+          </div>
+        </div>
+        <div class="flex justify-between text-base font-black text-slate-900 pt-1.5 border-t border-slate-200">
+          <span>Grand Total</span>
+          <span class="bill-total font-mono text-blue-700 text-lg">₹0.00</span>
+        </div>
+      </div>
+
+      <!-- Payment Method Grid (EZO 4-Option Style) -->
+      <div>
+        <label class="text-[9px] font-bold uppercase text-slate-400 tracking-wider block mb-1">Select Payment Mode</label>
+        <div class="grid grid-cols-3 gap-1 font-bold text-xs">
+          <button onclick="setPaymentMethod('cash')" class="pay-btn-cash py-1.5 rounded-lg border border-blue-500 bg-blue-50/50 text-blue-800 flex items-center justify-center gap-1 transition">
+            <i data-lucide="banknote" class="w-3.5 h-3.5 text-emerald-600"></i> Cash
+          </button>
+          <button onclick="setPaymentMethod('upi')" class="pay-btn-upi py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 flex items-center justify-center gap-1 transition">
+            <i data-lucide="qr-code" class="w-3.5 h-3.5 text-blue-600"></i> UPI/QR
+          </button>
+          <button onclick="setPaymentMethod('card')" class="pay-btn-card py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 flex items-center justify-center gap-1 transition">
+            <i data-lucide="credit-card" class="w-3.5 h-3.5 text-purple-600"></i> Card
+          </button>
+        </div>
+      </div>
+
+      <!-- EZO Dual Bottom Action Buttons -->
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <!-- WhatsApp Bill Button -->
+        <button onclick="checkoutOrder(true)" class="checkout-wa-btn py-2.5 px-3 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 disabled:pointer-events-none text-white font-extrabold text-xs rounded-xl shadow-md shadow-emerald-600/20 flex items-center justify-center gap-1.5 transition active:scale-[0.98]">
+          <i data-lucide="message-square" class="w-4 h-4"></i>
+          <span>WhatsApp Bill</span>
+        </button>
+
+        <!-- Save & Print Button -->
+        <button onclick="checkoutOrder(false)" class="checkout-btn py-2.5 px-3 bg-blue-600 hover:bg-blue-700 disabled:opacity-40 disabled:pointer-events-none text-white font-extrabold text-xs rounded-xl shadow-md shadow-blue-600/20 flex items-center justify-center gap-1.5 transition active:scale-[0.98]">
+          <i data-lucide="printer" class="w-4 h-4"></i>
+          <span>Save & Print</span>
+        </button>
+      </div>
+    </div>
+  </template>
+
+  <!-- ================= EZO THERMAL RECEIPT MODAL ================= -->
+  <div id="receiptModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center z-50 p-3 md:p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-sm w-full overflow-hidden flex flex-col max-h-[92vh]">
+      
+      <div class="no-print p-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+        <span class="font-extrabold text-slate-800 text-xs flex items-center gap-1.5">
+          <i data-lucide="check-circle" class="w-4 h-4 text-emerald-600"></i>
+          Bill Generated Successfully
+        </span>
+        <button onclick="closeReceiptModal()" class="text-slate-400 hover:text-slate-700 p-1">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Thermal Printable Slip -->
+      <div id="ezoPrintableReceipt" class="p-5 overflow-y-auto flex-1 bg-white">
+        <div class="receipt-paper font-mono text-xs text-slate-700 space-y-2.5">
+          <div class="text-center border-b border-dashed border-slate-300 pb-2.5">
+            <h3 class="font-black text-sm text-slate-900">ICE & FIRE</h3>
+            <p class="text-[9px] text-slate-500 uppercase tracking-widest">The Place of Taste</p>
+            <p class="text-[10px] text-slate-500 mt-0.5">Tax Invoice / Cash Memo</p>
+            <p id="receiptDateTime" class="text-[9px] text-slate-400 mt-0.5">--</p>
+          </div>
+
+          <div class="text-[10px] space-y-0.5 border-b border-dashed border-slate-300 pb-2">
+            <div class="flex justify-between">
+              <span>Bill No:</span>
+              <strong id="receiptOrderId" class="text-slate-900 font-bold">#101</strong>
+            </div>
+            <div class="flex justify-between">
+              <span>Order Type:</span>
+              <span id="receiptOrderType" class="uppercase">Dine-in</span>
+            </div>
+            <div class="flex justify-between">
+              <span>Customer:</span>
+              <span id="receiptCustomer">Guest</span>
+            </div>
+            <div class="flex justify-between">
+              <span>Payment Mode:</span>
+              <span id="receiptPayment" class="uppercase font-bold text-slate-900">CASH</span>
+            </div>
+          </div>
+
+          <!-- Items Table -->
+          <div class="border-b border-dashed border-slate-300 pb-2">
+            <table class="w-full text-left text-[10px]">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-500">
+                  <th class="pb-1">Item</th>
+                  <th class="pb-1 text-center">Qty</th>
+                  <th class="pb-1 text-right">Price</th>
+                  <th class="pb-1 text-right">Total</th>
+                </tr>
+              </thead>
+              <tbody id="receiptItemsBody">
+                <!-- Rendered by JS -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Totals -->
+          <div class="text-[10px] space-y-1 border-b border-dashed border-slate-300 pb-2">
+            <div class="flex justify-between">
+              <span>Subtotal:</span>
+              <span id="receiptSubtotal">₹0.00</span>
+            </div>
+            <div class="flex justify-between text-emerald-600" id="receiptDiscountRow">
+              <span>Discount:</span>
+              <span id="receiptDiscount">-₹0.00</span>
+            </div>
+            <div class="flex justify-between font-bold text-xs text-slate-900 pt-0.5">
+              <span>Total Amount:</span>
+              <span id="receiptTotal">₹0.00</span>
+            </div>
+          </div>
+
+          <div class="text-center text-[9px] text-slate-400 pt-1">
+            <p>Thank you for dining with Ice & Fire!</p>
+            <p>Visit again soon.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Footer -->
+      <div class="no-print p-3.5 bg-slate-50 border-t border-slate-200 space-y-2">
+        <div id="receiptWaStatusBadge" class="hidden text-center pb-1"></div>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="modalWhatsAppBtn" onclick="triggerWhatsAppSend()" class="py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 shadow-sm transition active:scale-95">
+            <i data-lucide="message-square" class="w-4 h-4"></i> WhatsApp
+          </button>
+          <button onclick="window.print()" class="py-2 px-3 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 shadow-sm transition active:scale-95">
+            <i data-lucide="printer" class="w-4 h-4"></i> Print Bill
+          </button>
+        </div>
+        <button onclick="closeReceiptModal()" class="w-full py-2 bg-white hover:bg-slate-100 text-slate-700 font-bold text-xs rounded-xl border border-slate-200 transition">
+          Next Bill (Esc)
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ================= ADD / EDIT PRODUCT MODAL (IMAGE UPLOAD) ================= -->
+  <div id="productModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="p-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div>
+          <h3 id="productModalTitle" class="font-extrabold text-slate-900 text-sm md:text-base">Add Menu Dish</h3>
+          <p class="text-[11px] text-slate-400">Upload dish photo & set pricing for Ice & Fire</p>
+        </div>
+        <button onclick="closeProductModal()" class="text-slate-400 hover:text-slate-700 p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="productForm" onsubmit="handleProductSubmit(event)" class="p-5 overflow-y-auto space-y-4 text-xs font-semibold text-slate-700">
+        <input type="hidden" id="prodEditId">
+        <input type="hidden" id="prodExistingImage">
+
+        <!-- Photo Upload Field with Live Thumbnail Preview -->
+        <div>
+          <label class="block mb-1 text-slate-500 font-bold">Dish Image (File or URL)</label>
+          <div class="flex items-center gap-3">
+            <div id="prodImagePreviewBox" class="w-20 h-20 rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 flex items-center justify-center overflow-hidden relative flex-shrink-0">
+              <img id="prodImagePreview" src="" alt="Preview" class="w-full h-full object-cover hidden">
+              <div id="prodImagePlaceholder" class="flex flex-col items-center justify-center text-slate-400 text-center p-2">
+                <i data-lucide="image-plus" class="w-6 h-6 stroke-1 mb-1"></i>
+                <span class="text-[9px]">Photo</span>
+              </div>
+            </div>
+
+            <div class="flex-1 space-y-1.5">
+              <label class="block">
+                <input type="file" id="prodImageFileInput" accept="image/*" onchange="previewSelectedImage(this)" class="block w-full text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer">
+              </label>
+              <input type="url" id="prodImageUrlInput" oninput="previewUrlImage(this.value)" placeholder="Or paste image web link..." class="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-[11px] font-normal focus:ring-1 focus:ring-blue-500 focus:outline-none">
+            </div>
+          </div>
+        </div>
+
+        <!-- Item Name -->
+        <div>
+          <label class="block mb-1 text-slate-500 font-bold">Dish Name *</label>
+          <input type="text" id="prodNameInput" required placeholder="e.g. Paneer Makhani Pizza" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none text-xs">
+        </div>
+
+        <!-- Category & Price -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block mb-1 text-slate-500 font-bold">Category *</label>
+            <select id="prodCategorySelect" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none text-xs">
+              <!-- Rendered by JS -->
+            </select>
+          </div>
+          <div>
+            <label class="block mb-1 text-slate-500 font-bold">Price (₹) *</label>
+            <input type="number" step="1" min="0" id="prodPriceInput" required placeholder="140" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none text-xs">
+          </div>
+        </div>
+
+        <!-- Stock -->
+        <div>
+          <label class="block mb-1 text-slate-500 font-bold">Stock Quantity</label>
+          <input type="number" min="0" id="prodStockInput" value="100" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none text-xs">
+        </div>
+
+        <div class="pt-2 border-t border-slate-100 flex justify-end gap-2">
+          <button type="button" onclick="closeProductModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold transition">Cancel</button>
+          <button type="submit" id="saveProdBtn" class="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold shadow-md shadow-blue-600/20 transition flex items-center gap-1.5">
+            <i data-lucide="check" class="w-4 h-4"></i> Save Item
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= WHATSAPP CLOUD API CONFIGURATION MODAL ================= -->
+  <div id="whatsappModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full overflow-hidden max-h-[92vh] flex flex-col">
+      <!-- Modal Header -->
+      <div class="p-4 md:p-5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-md shadow-emerald-600/30 flex-shrink-0">
+            <i data-lucide="message-circle" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-slate-900 text-sm md:text-base">WhatsApp Cloud API</h3>
+            <p class="text-[11px] text-slate-400">Automate digital billing messages directly to customer phone</p>
+          </div>
+        </div>
+        <button onclick="closeWhatsAppModal()" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-5 overflow-y-auto space-y-4 text-xs font-semibold text-slate-700">
+        <!-- Live Connection Status Card -->
+        <div id="waStatusCard" class="p-3.5 rounded-2xl border transition flex items-start gap-3 bg-slate-50 border-slate-200">
+          <div id="waStatusIconWrapper" class="w-7 h-7 rounded-xl bg-slate-200 text-slate-600 flex items-center justify-center flex-shrink-0 mt-0.5">
+            <i data-lucide="info" class="w-4 h-4"></i>
+          </div>
+          <div class="flex-1 text-xs">
+            <div id="waStatusHeadline" class="font-extrabold text-slate-800">Checking WhatsApp connection...</div>
+            <p id="waStatusDesc" class="text-[11px] text-slate-500 font-normal mt-0.5 leading-relaxed">
+              Connect your Meta WhatsApp Business Cloud API credentials below.
+            </p>
+          </div>
+        </div>
+
+        <form id="whatsappSettingsForm" onsubmit="handleWhatsAppSettingsSubmit(event)" class="space-y-3.5">
+          <!-- WhatsApp Permanent / System User Token -->
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-slate-600 font-bold block">Meta WhatsApp Access Token *</label>
+              <a href="https://developers.facebook.com/apps" target="_blank" class="text-[10px] text-blue-600 hover:underline font-bold flex items-center gap-0.5">
+                Meta Dashboard <i data-lucide="external-link" class="w-3 h-3"></i>
+              </a>
+            </div>
+            <div class="relative">
+              <input type="password" id="waTokenInput" required placeholder="EAA..." class="w-full pl-3 pr-10 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none text-xs font-mono">
+              <button type="button" onclick="toggleTokenVisibility()" class="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600">
+                <i id="waTokenEyeIcon" data-lucide="eye" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <p class="text-[10px] text-slate-400 font-normal mt-1">
+              Meta Graph API System User Token or Temporary Token with <code class="bg-slate-100 px-1 py-0.5 rounded text-slate-600">whatsapp_business_messaging</code>.
+            </p>
+          </div>
+
+          <!-- Phone Number ID -->
+          <div>
+            <label class="block mb-1 text-slate-600 font-bold">WhatsApp Phone Number ID *</label>
+            <input type="text" id="waPhoneIdInput" required placeholder="e.g. 104829103948572" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none text-xs font-mono">
+            <p class="text-[10px] text-slate-400 font-normal mt-1">
+              Find this in Meta Developers → WhatsApp → API Setup → Step 1 (Phone number ID, NOT regular phone number).
+            </p>
+          </div>
+
+          <!-- API Version -->
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block mb-1 text-slate-600 font-bold">Graph API Version</label>
+              <input type="text" id="waApiVersionInput" value="v23.0" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none text-xs font-mono">
+            </div>
+
+            <!-- Auto-Send On Checkout Toggle -->
+            <div class="flex flex-col justify-end">
+              <label class="flex items-center gap-2 p-2 bg-slate-50 border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-100 transition">
+                <input type="checkbox" id="waAutoSendInput" checked class="w-4 h-4 text-emerald-600 rounded focus:ring-emerald-500 border-slate-300">
+                <span class="text-[11px] font-bold text-slate-700 leading-tight">Auto-send on Checkout</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Save Button -->
+          <div class="pt-2">
+            <button type="submit" id="saveWaSettingsBtn" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs rounded-xl shadow-md shadow-emerald-600/20 transition flex items-center justify-center gap-1.5 active:scale-[0.99]">
+              <i data-lucide="check" class="w-4 h-4"></i> Save & Connect WhatsApp
+            </button>
+          </div>
+        </form>
+
+        <!-- Divider -->
+        <div class="border-t border-slate-200 pt-3">
+          <!-- Send Test WhatsApp Message -->
+          <h4 class="font-bold text-slate-800 text-xs mb-1.5 flex items-center gap-1.5">
+            <i data-lucide="send" class="w-3.5 h-3.5 text-blue-600"></i>
+            Send Test WhatsApp Message
+          </h4>
+          <p class="text-[10px] text-slate-400 mb-2 font-normal">
+            Verify your credentials by sending a live test message to your personal mobile number.
+          </p>
+
+          <div class="flex items-center gap-2">
+            <input type="tel" id="waTestPhoneInput" placeholder="Enter 10-digit mobile (e.g. 9876543210)" class="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none text-xs font-mono font-medium">
+            <button type="button" onclick="sendWhatsAppTestMessage()" id="waTestBtn" class="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl shadow-xs transition flex items-center gap-1 flex-shrink-0 active:scale-95">
+              <i data-lucide="play" class="w-3.5 h-3.5"></i> Test
+            </button>
+          </div>
+
+          <!-- Test Result Box -->
+          <div id="waTestResultBox" class="hidden mt-2 p-2.5 rounded-xl text-xs font-medium border leading-relaxed"></div>
+        </div>
+
+        <!-- Meta Developer Setup Guide Collapsible -->
+        <details class="group bg-slate-50 rounded-2xl border border-slate-200 text-xs overflow-hidden">
+          <summary class="px-3.5 py-2.5 font-bold text-slate-700 cursor-pointer flex items-center justify-between select-none hover:bg-slate-100 transition">
+            <span class="flex items-center gap-2">
+              <i data-lucide="help-circle" class="w-4 h-4 text-slate-400"></i>
+              How to get free WhatsApp Cloud API credentials?
+            </span>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-open:rotate-180 transition"></i>
+          </summary>
+          <div class="p-3.5 pt-0 text-[11px] font-normal text-slate-600 space-y-2 leading-relaxed border-t border-slate-200/60 mt-1">
+            <ol class="list-decimal pl-4 space-y-1">
+              <li>Log in to <strong>developers.facebook.com</strong> and click <strong>"My Apps" → "Create App"</strong>.</li>
+              <li>Select <strong>"Other"</strong> as use case, and choose <strong>"Business"</strong> app type.</li>
+              <li>Under Add Products, locate <strong>WhatsApp</strong> and click <strong>"Set Up"</strong>.</li>
+              <li>In the left sidebar, navigate to <strong>WhatsApp → API Setup</strong>.</li>
+              <li>Under Step 1: Copy your <strong>Phone Number ID</strong> and <strong>Temporary Access Token</strong> and paste them in the fields above!</li>
+              <li><em>Tip:</em> For permanent 24/7 uptime without 24-hour token expiry, create a <strong>System User Permanent Token</strong> in Meta Business Suite settings.</li>
+            </ol>
+          </div>
+        </details>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="p-3.5 bg-slate-50 border-t border-slate-200 flex justify-between items-center text-xs">
+        <span class="text-[10px] text-slate-400">Credentials saved securely in .env</span>
+        <button type="button" onclick="closeWhatsAppModal()" class="px-4 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl font-bold transition">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MOBILE APP INSTALL MODAL (PWA) ================= -->
+  <div id="installModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full overflow-hidden max-h-[92vh] flex flex-col">
+      <!-- Modal Header -->
+      <div class="p-4 md:p-5 border-b border-slate-200 flex items-center justify-between bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white">
+        <div class="flex items-center gap-3">
+          <img src="/icon-192.png" alt="App Icon" class="w-10 h-10 rounded-2xl shadow-md border border-white/20">
+          <div>
+            <h3 class="font-black text-sm tracking-tight text-white leading-tight">Install Ice &amp; Fire POS</h3>
+            <p class="text-[11px] text-amber-300 font-medium">Native Mobile App Experience</p>
+          </div>
+        </div>
+        <button onclick="closeInstallModal()" class="p-1.5 rounded-xl hover:bg-slate-700 text-slate-400 hover:text-white transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-4 md:p-5 overflow-y-auto space-y-4 text-xs">
+        
+        <!-- App Feature Highlights -->
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="bg-slate-50 border border-slate-100 p-2.5 rounded-2xl">
+            <span class="text-xl">🚀</span>
+            <div class="font-bold text-[11px] text-slate-800 mt-1">Full Screen</div>
+            <div class="text-[9px] text-slate-400">No browser tabs or URL bars</div>
+          </div>
+          <div class="bg-slate-50 border border-slate-100 p-2.5 rounded-2xl">
+            <span class="text-xl">⚡</span>
+            <div class="font-bold text-[11px] text-slate-800 mt-1">Instant Boot</div>
+            <div class="text-[9px] text-slate-400">One-tap from home screen</div>
+          </div>
+          <div class="bg-slate-50 border border-slate-100 p-2.5 rounded-2xl">
+            <span class="text-xl">💬</span>
+            <div class="font-bold text-[11px] text-slate-800 mt-1">WhatsApp Bills</div>
+            <div class="text-[9px] text-slate-400">Send invoices in 1 second</div>
+          </div>
+        </div>
+
+        <!-- Android / Desktop Direct 1-Tap Install Button -->
+        <div id="directInstallSection" class="p-3.5 bg-blue-50/70 border border-blue-200 rounded-2xl">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-bold text-blue-900 text-xs flex items-center gap-1.5">
+              <i data-lucide="download" class="w-4 h-4 text-blue-600"></i> One-Tap Installation
+            </span>
+            <span class="text-[9px] font-bold bg-blue-200 text-blue-800 px-1.5 py-0.5 rounded">RECOMMENDED</span>
+          </div>
+          <p class="text-[11px] text-blue-800/80 mb-3">
+            Click below to add <strong>Ice &amp; Fire POS</strong> directly to your home screen or desktop.
+          </p>
+          <button onclick="triggerNativeInstallPrompt()" id="directInstallBtn" class="w-full py-2.5 px-4 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-extrabold text-xs rounded-xl shadow-md shadow-blue-600/30 flex items-center justify-center gap-2 transition active:scale-95">
+            <i data-lucide="smartphone" class="w-4 h-4"></i> Add to Mobile Screen
+          </button>
+        </div>
+
+        <!-- iOS / Safari Step-by-Step Instructions -->
+        <div class="border border-slate-200 rounded-2xl p-3.5 bg-slate-50">
+          <div class="flex items-center gap-2 font-bold text-slate-800 text-xs mb-2">
+            <i data-lucide="apple" class="w-4 h-4 text-slate-700"></i>
+            iPhone &amp; iPad Instructions (Safari)
+          </div>
+          <ol class="space-y-2 text-[11px] text-slate-600 pl-1">
+            <li class="flex items-start gap-2">
+              <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-[10px] font-bold flex-shrink-0">1</span>
+              <span>Open this site in <strong>Safari</strong> on your iPhone.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-[10px] font-bold flex-shrink-0">2</span>
+              <span>Tap the <strong>Share button</strong> (square with an up arrow <span class="font-bold text-blue-600">⎋</span>) at the bottom.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-[10px] font-bold flex-shrink-0">3</span>
+              <span>Scroll down and tap <strong>"Add to Home Screen"</strong> (➕).</span>
+            </li>
+          </ol>
+        </div>
+
+        <!-- Scan with Mobile QR Code -->
+        <div class="border border-slate-200 rounded-2xl p-3.5 flex items-center gap-3 bg-white">
+          <img id="installQrImg" src="" alt="Scan QR" class="w-20 h-20 rounded-xl border border-slate-200 p-1 flex-shrink-0">
+          <div>
+            <div class="font-bold text-slate-800 text-xs">Scan with Phone Camera</div>
+            <p class="text-[10px] text-slate-500 mt-0.5 leading-snug">
+              Point your smartphone camera at this QR code to open and install the app on your mobile immediately.
+            </p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="p-3.5 bg-slate-50 border-t border-slate-200 flex justify-between items-center text-xs">
+        <span class="text-[10px] text-slate-400">PWA 2.0 • Standalone App Experience</span>
+        <button type="button" onclick="closeInstallModal()" class="px-4 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl font-bold transition">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toastContainer" class="fixed top-4 right-4 space-y-2 z-50 pointer-events-none"></div>
+
+  <!-- ================= JAVASCRIPT APPLICATION LOGIC ================= -->
+  <script>
+    // State Store
+    let config = { cafeName: "Ice & Fire", currency: "INR", gstRate: 0 };
+    let categories = [];
+    let products = [];
+    let inventory = [];
+    let orders = [];
+    let kitchenItems = [];
+    let currentTab = "pos";
+    let selectedCategory = "all";
+    let currentKotFilter = "all";
+    let dashboardPeriod = "today";
+    let dashboardRangeStart = null;
+    let dashboardRangeEnd = null;
+    let lastReceiptOrder = null;
+    let lastReceiptData = null;
+
+    // Cart State
+    let cart = [];
+    let orderType = "dine-in";
+    let paymentMethod = "cash";
+    let customerName = "";
+    let customerPhone = "";
+    let discountAmount = 0;
+
+    let kotPollingTimer = null;
+
+    window.addEventListener("DOMContentLoaded", async () => {
+      startClock();
+      mountCartTemplates();
+      await Promise.all([
+        fetchConfig(),
+        fetchWhatsAppStatus()
+      ]);
+      await Promise.all([
+        fetchCategories(),
+        fetchProducts()
+      ]);
+      renderCategories();
+      renderProducts();
+      renderCartUI();
+      fetchDashboardData();
+      lucide.createIcons();
+
+      kotPollingTimer = setInterval(() => {
+        fetchKitchenItems(false);
+      }, 5000);
+      fetchKitchenItems(false);
+    });
+
+    function startClock() {
+      const update = () => {
+        const now = new Date();
+      };
+      update();
+      setInterval(update, 1000);
+    }
+
+    function showToast(message, type = "success") {
+      const container = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+      const bg = type === "success" ? "bg-slate-900 text-white" : type === "error" ? "bg-rose-600 text-white" : "bg-blue-600 text-white";
+      const icon = type === "success" ? "check-circle" : type === "error" ? "alert-triangle" : "info";
+
+      toast.className = `${bg} px-4 py-2.5 rounded-2xl shadow-xl flex items-center gap-2 text-xs font-bold pointer-events-auto transition transform -translate-y-4 opacity-0`;
+      toast.innerHTML = `<i data-lucide="${icon}" class="w-4 h-4"></i> <span>${message}</span>`;
+      container.appendChild(toast);
+      lucide.createIcons();
+
+      requestAnimationFrame(() => {
+        toast.classList.remove("-translate-y-4", "opacity-0");
+      });
+
+      setTimeout(() => {
+        toast.classList.add("opacity-0", "-translate-y-2");
+        setTimeout(() => toast.remove(), 300);
+      }, 3500);
+    }
+
+    async function fetchConfig() {
+      try {
+        const res = await fetch("/api/config");
+        config = await res.json();
+        document.getElementById("headerCafeName").innerText = config.cafeName;
+      } catch (e) { console.error(e); }
+    }
+
+    async function fetchCategories() {
+      try {
+        const res = await fetch("/api/categories");
+        categories = await res.json();
+      } catch (e) { console.error(e); }
+    }
+
+    async function fetchProducts() {
+      try {
+        const res = await fetch("/api/products");
+        products = await res.json();
+      } catch (e) { console.error(e); }
+    }
+
+    async function fetchInventory() {
+      try {
+        const res = await fetch("/api/inventory");
+        inventory = await res.json();
+        renderInventoryTable();
+      } catch (e) { console.error(e); }
+    }
+
+    async function fetchOrders() {
+      try {
+        const res = await fetch("/api/orders");
+        orders = await res.json();
+        renderOrdersTable(orders);
+      } catch (e) { console.error(e); }
+    }
+
+    async function fetchKitchenItems(notify = true) {
+      try {
+        const res = await fetch("/api/kitchen");
+        kitchenItems = await res.json();
+
+        const badge = document.getElementById("kotBadge");
+        const mobBadge = document.getElementById("mobKotBadge");
+        const count = kitchenItems.length;
+
+        if (count > 0) {
+          if (badge) { badge.innerText = count; badge.classList.remove("hidden"); }
+          if (mobBadge) { mobBadge.innerText = count; mobBadge.classList.remove("hidden"); }
+        } else {
+          if (badge) badge.classList.add("hidden");
+          if (mobBadge) mobBadge.classList.add("hidden");
+        }
+
+        if (currentTab === "kitchen") {
+          renderKitchenTickets();
+          if (notify) showToast("Kitchen order queue refreshed", "info");
+        }
+      } catch (e) { console.error(e); }
+    }
+
+    async function fetchDashboardData() {
+      try {
+        let query = `period=${dashboardPeriod}`;
+        if (dashboardRangeStart && dashboardRangeEnd) {
+          query = `startDate=${dashboardRangeStart}&endDate=${dashboardRangeEnd}`;
+        } else if (dashboardRangeStart) {
+          query = `date=${dashboardRangeStart}`;
+        }
+
+        const res = await fetch(`/api/reports/summary?${query}`);
+        const data = await res.json();
+
+        const sales = Number(data.summary.sales || 0);
+        document.getElementById("headerTodaySales").innerText = `₹${sales.toFixed(2)}`;
+        document.getElementById("dashStatSales").innerText = `₹${sales.toFixed(2)}`;
+        document.getElementById("dashStatOrders").innerText = data.summary.orders || 0;
+
+        let dateLabel = "Today";
+        if (dashboardRangeStart && dashboardRangeEnd) {
+          const s = new Date(dashboardRangeStart + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+          const e = new Date(dashboardRangeEnd + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+          dateLabel = dashboardRangeStart === dashboardRangeEnd ? s : `${s} to ${e}`;
+        } else if (dashboardRangeStart) {
+          dateLabel = new Date(dashboardRangeStart + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+        } else if (dashboardPeriod === "yesterday") {
+          dateLabel = "Yesterday";
+        } else {
+          const periodMap = { today: "Today", week: "Last 7 Days", month: "This Month", all: "All Time" };
+          dateLabel = periodMap[dashboardPeriod] || "Today";
+        }
+
+        document.getElementById("dashPeriodLabel").innerText = dateLabel;
+        const dashDateBadge = document.getElementById("dashOrdersDateLabel");
+        if (dashDateBadge) dashDateBadge.innerText = dateLabel;
+
+        // Separate cash and online payments
+        let cashTotal = 0;
+        let onlineTotal = 0;
+        if (data.paymentBreakdown) {
+          data.paymentBreakdown.forEach(p => {
+            if (p.payment_method === 'cash') cashTotal += Number(p.total_amount);
+            else onlineTotal += Number(p.total_amount);
+          });
+        }
+        document.getElementById("dashStatCash").innerText = `₹${cashTotal.toFixed(2)}`;
+        document.getElementById("dashStatOnline").innerText = `₹${onlineTotal.toFixed(2)}`;
+
+        // Payment Breakdown
+        const payContainer = document.getElementById("dashPaymentBreakdown");
+        const totalSales = sales || 1;
+        if (!data.paymentBreakdown || data.paymentBreakdown.length === 0) {
+          payContainer.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">No bills registered for ${dateLabel}.</p>`;
+        } else {
+          payContainer.innerHTML = data.paymentBreakdown.map(p => {
+            const pct = Math.round((Number(p.total_amount) / totalSales) * 100);
+            return `
+              <div>
+                <div class="flex justify-between text-xs font-bold text-slate-700 mb-1">
+                  <span class="uppercase">${p.payment_method} (${p.count} bills)</span>
+                  <span class="font-mono">₹${Number(p.total_amount).toFixed(2)} (${pct}%)</span>
+                </div>
+                <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                  <div class="bg-blue-600 h-2 rounded-full" style="width: ${pct}%"></div>
+                </div>
+              </div>
+            `;
+          }).join("");
+        }
+
+        // Top Selling Dishes
+        const topContainer = document.getElementById("dashTopProducts");
+        if (!data.top || data.top.length === 0) {
+          topContainer.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">No dishes sold on ${dateLabel}.</p>`;
+        } else {
+          const maxQ = Math.max(...data.top.map(t => t.qty), 1);
+          topContainer.innerHTML = data.top.map((item, idx) => `
+            <div>
+              <div class="flex justify-between text-xs font-bold text-slate-800 mb-1">
+                <span class="flex items-center gap-2">
+                  <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-800 font-mono text-[10px] flex items-center justify-center font-bold">#${idx + 1}</span>
+                  ${item.product_name}
+                </span>
+                <span>${item.qty} portions • <span class="font-mono font-bold text-slate-900">₹${Number(item.amount).toFixed(2)}</span></span>
+              </div>
+              <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                <div class="bg-emerald-500 h-2 rounded-full" style="width: ${(item.qty / maxQ) * 100}%"></div>
+              </div>
+            </div>
+          `).join("");
+        }
+
+        // Day Book Itemized Bills on this Day
+        const dashOrdersTbody = document.getElementById("dashOrdersTableBody");
+        const countBadge = document.getElementById("dashOrdersCountBadge");
+        if (dashOrdersTbody) {
+          const dayOrders = data.orders || [];
+          if (countBadge) countBadge.innerText = `${dayOrders.length} Bill${dayOrders.length === 1 ? '' : 's'}`;
+
+          if (dayOrders.length === 0) {
+            dashOrdersTbody.innerHTML = `<tr><td colspan="7" class="text-center py-8 text-slate-400">No bills recorded for ${dateLabel}.</td></tr>`;
+          } else {
+            dashOrdersTbody.innerHTML = dayOrders.map(o => `
+              <tr class="hover:bg-slate-50 transition">
+                <td class="px-4 py-2.5 font-mono font-bold text-slate-900">#${o.id}</td>
+                <td class="px-4 py-2.5 text-slate-500 font-mono text-[11px]">
+                  ${new Date(o.created_at || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                </td>
+                <td class="px-4 py-2.5 font-semibold text-slate-800">
+                  ${o.customer_name || 'Guest'}
+                  ${o.customer_phone ? `<span class="text-[10px] text-slate-400 block font-mono">${o.customer_phone}</span>` : ''}
+                </td>
+                <td class="px-4 py-2.5">
+                  <span class="capitalize text-slate-600 font-medium">${o.order_type}</span>
+                </td>
+                <td class="px-4 py-2.5 uppercase font-semibold text-slate-600">${o.payment_method || 'CASH'}</td>
+                <td class="px-4 py-2.5 text-right font-mono font-bold text-slate-900">₹${Number(o.total).toFixed(2)}</td>
+                <td class="px-4 py-2.5 text-center">
+                  <button onclick="showOrderReceipt(${o.id})" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px] rounded-lg transition shadow-2xs">
+                    Slip
+                  </button>
+                </td>
+              </tr>
+            `).join("");
+          }
+        }
+
+        lucide.createIcons();
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function changeDashboardPeriod(period) {
+      dashboardPeriod = period;
+      dashboardRangeStart = null;
+      dashboardRangeEnd = null;
+      const startPicker = document.getElementById("dashRangeStartDate");
+      const endPicker = document.getElementById("dashRangeEndDate");
+      const clearBtn = document.getElementById("dashRangeClearBtn");
+      if (startPicker) startPicker.value = "";
+      if (endPicker) endPicker.value = "";
+      if (clearBtn) clearBtn.classList.add("hidden");
+
+      document.querySelectorAll(".period-btn").forEach(b => {
+        b.classList.remove("active", "bg-blue-600", "text-white");
+        b.classList.add("text-slate-600");
+      });
+      const btn = document.getElementById(`period-btn-${period}`);
+      if (btn) {
+        btn.classList.add("active", "bg-blue-600", "text-white");
+        btn.classList.remove("text-slate-600");
+      }
+      fetchDashboardData();
+    }
+
+    function handleDashboardRangeChange() {
+      const startPicker = document.getElementById("dashRangeStartDate");
+      const endPicker = document.getElementById("dashRangeEndDate");
+      const clearBtn = document.getElementById("dashRangeClearBtn");
+
+      let start = startPicker ? startPicker.value : "";
+      let end = endPicker ? endPicker.value : "";
+
+      if (!start && !end) {
+        changeDashboardPeriod('today');
+        return;
+      }
+
+      if (start && !end) {
+        end = start;
+        if (endPicker) endPicker.value = start;
+      } else if (!start && end) {
+        start = end;
+        if (startPicker) startPicker.value = end;
+      }
+
+      if (start && end && start > end) {
+        const tmp = start;
+        start = end;
+        end = tmp;
+        if (startPicker) startPicker.value = start;
+        if (endPicker) endPicker.value = end;
+      }
+
+      dashboardRangeStart = start;
+      dashboardRangeEnd = end;
+      dashboardPeriod = "custom";
+
+      if (clearBtn) clearBtn.classList.remove("hidden");
+
+      document.querySelectorAll(".period-btn").forEach(b => {
+        b.classList.remove("active", "bg-blue-600", "text-white");
+        b.classList.add("text-slate-600");
+      });
+
+      fetchDashboardData();
+    }
+
+    function clearDashboardDateRange() {
+      changeDashboardPeriod('today');
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      
+      document.querySelectorAll(".tab-btn").forEach(b => {
+        b.classList.remove("active", "bg-blue-600", "text-white", "shadow-xs");
+        b.classList.add("text-slate-400");
+      });
+      const activeBtn = document.getElementById(`tab-btn-${tab}`);
+      if (activeBtn) {
+        activeBtn.classList.add("active", "bg-blue-600", "text-white", "shadow-xs");
+        activeBtn.classList.remove("text-slate-400");
+      }
+
+      document.querySelectorAll(".mob-nav-btn").forEach(b => {
+        b.classList.remove("text-blue-600");
+        b.classList.add("text-slate-400");
+      });
+      const mobBtn = document.getElementById(`mob-nav-${tab}`);
+      if (mobBtn) {
+        mobBtn.classList.add("text-blue-600");
+        mobBtn.classList.remove("text-slate-400");
+      }
+
+      document.querySelectorAll(".tab-content").forEach(el => el.classList.add("hidden"));
+      document.getElementById(`tab-${tab}`).classList.remove("hidden");
+
+      if (tab === "dashboard") fetchDashboardData();
+      else if (tab === "inventory") fetchInventory();
+      else if (tab === "kitchen") fetchKitchenItems();
+      else if (tab === "orders") fetchOrders();
+      else if (tab === "pos") {
+        fetchProducts().then(() => renderProducts());
+      }
+
+      lucide.createIcons();
+    }
+
+    function refreshCurrentTab() {
+      if (currentTab === "pos") {
+        fetchProducts().then(() => renderProducts());
+        showToast("Menu refreshed", "info");
+      } else if (currentTab === "dashboard") {
+        fetchDashboardData().then(() => showToast("Day Book refreshed", "info"));
+      } else if (currentTab === "inventory") {
+        fetchInventory().then(() => showToast("Inventory refreshed", "info"));
+      } else if (currentTab === "kitchen") {
+        fetchKitchenItems(true);
+      } else if (currentTab === "orders") {
+        fetchOrders().then(() => showToast("Bills refreshed", "info"));
+      }
+    }
+
+    // ================= POS CATALOG & IN-CARD STEPPERS =================
+
+    function setOrderType(type) {
+      orderType = type;
+      document.querySelectorAll(".type-btn").forEach(b => {
+        b.classList.remove("active", "bg-white", "shadow-xs", "text-blue-600");
+        b.classList.add("text-slate-600");
+      });
+      const btn = document.getElementById(`type-btn-${type}`);
+      if (btn) {
+        btn.classList.add("active", "bg-white", "shadow-xs", "text-blue-600");
+        btn.classList.remove("text-slate-600");
+      }
+      updateCartMetaDisplay();
+    }
+
+    function updateCartMetaDisplay() {
+      const typeLabel = orderType === "dine-in" ? "DINE-IN" : "TAKEAWAY";
+      document.querySelectorAll(".cart-order-meta").forEach(el => {
+        el.innerText = typeLabel;
+      });
+    }
+
+    function renderCategories() {
+      const container = document.getElementById("categoryChips");
+      const totalCount = products.length;
+
+      container.innerHTML = `
+        <button onclick="selectCategory('all')" id="chip-all" class="cat-chip active px-3.5 py-1.5 rounded-xl text-xs font-bold bg-blue-600 text-white shadow-xs transition whitespace-nowrap flex items-center gap-1.5">
+          <span>All Menu</span>
+          <span class="px-1.5 py-0.2 rounded-full bg-white/20 text-[10px] font-bold">${totalCount}</span>
+        </button>
+      ` + categories.map(cat => {
+        const count = products.filter(p => p.category_id === cat.id).length;
+        return `
+          <button onclick="selectCategory('${cat.id}')" id="chip-${cat.id}" class="cat-chip px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:border-blue-400 shadow-2xs transition whitespace-nowrap flex items-center gap-1.5">
+            <span>${cat.name}</span>
+            <span class="px-1.5 py-0.2 rounded-full bg-slate-100 text-slate-500 text-[10px] font-bold">${count}</span>
+          </button>
+        `;
+      }).join("");
+
+      const modalCat = document.getElementById("prodCategorySelect");
+      modalCat.innerHTML = categories.map(c => `<option value="${c.id}">${c.name}</option>`).join("");
+    }
+
+    function selectCategory(id) {
+      selectedCategory = id;
+      document.querySelectorAll(".cat-chip").forEach(c => {
+        c.classList.remove("active", "bg-blue-600", "text-white");
+        c.classList.add("bg-white", "text-slate-700", "border-slate-200");
+      });
+      const chip = document.getElementById(`chip-${id}`);
+      if (chip) {
+        chip.classList.add("active", "bg-blue-600", "text-white");
+        chip.classList.remove("bg-white", "text-slate-700", "border-slate-200");
+      }
+      renderProducts();
+    }
+
+    function filterProducts() {
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const q = document.getElementById("productSearchInput").value.toLowerCase().trim();
+      const grid = document.getElementById("productGrid");
+
+      let filtered = products;
+      if (selectedCategory !== "all") {
+        filtered = filtered.filter(p => String(p.category_id) === String(selectedCategory));
+      }
+      if (q) {
+        filtered = filtered.filter(p => p.name.toLowerCase().includes(q) || (p.category_name && p.category_name.toLowerCase().includes(q)));
+      }
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full py-16 text-center text-slate-400">
+            <i data-lucide="utensils" class="w-10 h-10 mx-auto stroke-1 mb-2 opacity-40"></i>
+            <p class="font-bold text-sm">No items found</p>
+            <p class="text-xs mt-1">Try another search or select another category</p>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      grid.innerHTML = filtered.map(p => {
+        const inStock = p.stock_qty > 0;
+        const cartItem = cart.find(i => i.product_id === p.id);
+        const cartQty = cartItem ? cartItem.qty : 0;
+        const imgUrl = p.image || "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400&q=80";
+
+        return `
+          <div class="bg-white rounded-2xl border ${cartQty > 0 ? 'border-blue-500 ring-2 ring-blue-500/20 shadow-md' : 'border-slate-200 shadow-xs hover:border-slate-300 hover:shadow-sm'} transition-all overflow-hidden flex flex-col justify-between group">
+            
+            <!-- Photo Thumbnail -->
+            <div class="h-28 sm:h-32 w-full bg-slate-100 overflow-hidden relative cursor-pointer" onclick="addToCart(${p.id})">
+              <img src="${imgUrl}" alt="${p.name}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+              <span class="absolute top-2 left-2 text-[9px] font-extrabold uppercase tracking-wider text-slate-800 bg-white/95 backdrop-blur-xs px-2 py-0.5 rounded-md shadow-xs">
+                ${p.category_name || 'Item'}
+              </span>
+              ${!inStock ? `
+                <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center text-white font-extrabold text-xs">
+                  Sold Out
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- Content & EZO Stepper -->
+            <div class="p-3 flex-1 flex flex-col justify-between">
+              <div>
+                <h4 class="font-bold text-slate-900 text-xs sm:text-sm line-clamp-2 leading-tight group-hover:text-blue-600 transition" onclick="addToCart(${p.id})">${p.name}</h4>
+                <div class="font-black font-mono text-slate-900 text-sm mt-1.5">₹${Number(p.price).toFixed(2)}</div>
+              </div>
+              
+              <!-- EZO In-Card Stepper Button -->
+              <div class="mt-3 pt-2 border-t border-slate-100 flex items-center justify-end">
+                ${cartQty === 0 ? `
+                  <button onclick="addToCart(${p.id})" ${!inStock ? 'disabled' : ''} class="w-full py-1.5 px-3 rounded-xl bg-slate-100 hover:bg-blue-600 hover:text-white text-slate-700 text-xs font-extrabold flex items-center justify-center gap-1 transition active:scale-95 disabled:opacity-30 disabled:pointer-events-none">
+                    <i data-lucide="plus" class="w-3.5 h-3.5"></i> ADD
+                  </button>
+                ` : `
+                  <div class="flex items-center w-full justify-between bg-blue-600 text-white rounded-xl overflow-hidden p-0.5 shadow-xs">
+                    <button onclick="updateCartQty(${p.id}, -1)" class="w-7 h-7 flex items-center justify-center hover:bg-blue-700 rounded-lg transition active:scale-90">
+                      <i data-lucide="minus" class="w-3.5 h-3.5"></i>
+                    </button>
+                    <span class="font-mono font-bold text-xs px-2">${cartQty}</span>
+                    <button onclick="updateCartQty(${p.id}, 1)" class="w-7 h-7 flex items-center justify-center hover:bg-blue-700 rounded-lg transition active:scale-90">
+                      <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </div>
+                `}
+              </div>
+            </div>
+
+          </div>
+        `;
+      }).join("");
+
+      lucide.createIcons();
+    }
+
+    function mountCartTemplates() {
+      const template = document.getElementById("cartUITemplate").content;
+      
+      const desktopSidebar = document.getElementById("desktopCartSidebar");
+      desktopSidebar.innerHTML = "";
+      desktopSidebar.appendChild(template.cloneNode(true));
+
+      const mobDrawer = document.getElementById("mobileCartDrawerContent");
+      mobDrawer.innerHTML = "";
+      mobDrawer.appendChild(template.cloneNode(true));
+
+      document.querySelectorAll(".cust-name-input").forEach(inp => {
+        inp.addEventListener("input", (e) => {
+          customerName = e.target.value;
+          document.querySelectorAll(".cust-name-input").forEach(x => { if (x !== e.target) x.value = customerName; });
+        });
+      });
+
+      document.querySelectorAll(".cust-phone-input").forEach(inp => {
+        inp.addEventListener("input", (e) => {
+          customerPhone = e.target.value;
+          document.querySelectorAll(".cust-phone-input").forEach(x => { if (x !== e.target) x.value = customerPhone; });
+        });
+      });
+
+      document.querySelectorAll(".bill-discount-input").forEach(inp => {
+        inp.addEventListener("input", (e) => {
+          discountAmount = parseFloat(e.target.value) || 0;
+          document.querySelectorAll(".bill-discount-input").forEach(x => { if (x !== e.target) x.value = discountAmount; });
+          calculateTotals();
+        });
+      });
+    }
+
+    function addToCart(productId) {
+      const prod = products.find(p => p.id === productId);
+      if (!prod || prod.stock_qty <= 0) return;
+
+      const existing = cart.find(i => i.product_id === productId);
+      if (existing) {
+        if (existing.qty < prod.stock_qty) {
+          existing.qty += 1;
+        } else {
+          showToast(`Max stock limit reached (${prod.stock_qty})`, "error");
+          return;
+        }
+      } else {
+        cart.push({
+          product_id: prod.id,
+          name: prod.name,
+          price: prod.price,
+          qty: 1,
+          notes: "",
+          maxStock: prod.stock_qty
+        });
+      }
+      renderCartUI();
+      renderProducts();
+    }
+
+    function updateCartQty(productId, delta) {
+      const item = cart.find(i => i.product_id === productId);
+      if (!item) return;
+
+      item.qty += delta;
+      if (item.qty <= 0) {
+        cart = cart.filter(i => i.product_id !== productId);
+      } else if (item.qty > item.maxStock) {
+        item.qty = item.maxStock;
+        showToast("Maximum available stock reached", "error");
+      }
+      renderCartUI();
+      renderProducts();
+    }
+
+    function updateCartNotes(productId, notes) {
+      const item = cart.find(i => i.product_id === productId);
+      if (item) item.notes = notes;
+    }
+
+    function removeFromCart(productId) {
+      cart = cart.filter(i => i.product_id !== productId);
+      renderCartUI();
+      renderProducts();
+    }
+
+    function clearCart() {
+      if (cart.length === 0) return;
+      cart = [];
+      customerName = "";
+      customerPhone = "";
+      discountAmount = 0;
+      document.querySelectorAll(".cust-name-input").forEach(i => i.value = "");
+      document.querySelectorAll(".cust-phone-input").forEach(i => i.value = "");
+      document.querySelectorAll(".bill-discount-input").forEach(i => i.value = "0");
+      renderCartUI();
+      renderProducts();
+      showToast("Bill cleared", "info");
+    }
+
+    function renderCartUI() {
+      const subtotal = cart.reduce((s, i) => s + (i.price * i.qty), 0);
+      const discount = Math.min(subtotal, Math.max(0, discountAmount));
+      const total = Math.max(0, subtotal - discount);
+      const totalItems = cart.reduce((s, i) => s + i.qty, 0);
+
+      const mobTrigger = document.getElementById("mobileCartTrigger");
+      if (cart.length > 0) {
+        document.getElementById("mobCartCount").innerText = `${totalItems} ${totalItems === 1 ? 'Item' : 'Items'}`;
+        document.getElementById("mobCartTotal").innerText = `₹${total.toFixed(2)}`;
+        mobTrigger.classList.remove("translate-y-32");
+      } else {
+        mobTrigger.classList.add("translate-y-32");
+        closeMobileCartDrawer();
+      }
+
+      document.querySelectorAll(".cart-items-container").forEach(container => {
+        if (cart.length === 0) {
+          container.innerHTML = `
+            <div class="h-full flex flex-col items-center justify-center text-slate-400 py-12">
+              <i data-lucide="shopping-cart" class="w-10 h-10 stroke-1 mb-2 opacity-30"></i>
+              <p class="text-xs font-bold">Bill is empty</p>
+              <p class="text-[10px] text-slate-400 mt-0.5">Click + ADD on dishes</p>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = cart.map(item => `
+          <div class="bg-white rounded-xl p-2.5 border border-slate-200 shadow-2xs space-y-1.5">
+            <div class="flex items-start justify-between">
+              <div>
+                <h5 class="font-bold text-xs text-slate-800 leading-tight">${item.name}</h5>
+                <div class="text-[10px] font-mono text-slate-400 mt-0.5">₹${Number(item.price).toFixed(2)} each</div>
+              </div>
+              <div class="font-black font-mono text-xs text-slate-900">
+                ₹${(item.price * item.qty).toFixed(2)}
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-1">
+              <div class="flex items-center border border-slate-200 rounded-lg overflow-hidden bg-slate-50">
+                <button onclick="updateCartQty(${item.product_id}, -1)" class="w-6 h-6 flex items-center justify-center hover:bg-slate-200 text-slate-600 transition">
+                  <i data-lucide="minus" class="w-3 h-3"></i>
+                </button>
+                <span class="w-6 text-center font-mono font-bold text-xs text-slate-800">${item.qty}</span>
+                <button onclick="updateCartQty(${item.product_id}, 1)" class="w-6 h-6 flex items-center justify-center hover:bg-slate-200 text-slate-600 transition">
+                  <i data-lucide="plus" class="w-3 h-3"></i>
+                </button>
+              </div>
+
+              <div class="flex items-center gap-1.5 flex-1 max-w-[160px] ml-2">
+                <input type="text" value="${item.notes || ''}" onchange="updateCartNotes(${item.product_id}, this.value)" placeholder="Kitchen note..." class="w-full text-[10px] px-2 py-1 bg-slate-50 border border-slate-200 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500">
+                <button onclick="removeFromCart(${item.product_id})" class="p-1 text-slate-300 hover:text-rose-500 transition">
+                  <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        `).join("");
+      });
+
+      document.querySelectorAll(".bill-subtotal").forEach(el => el.innerText = `₹${subtotal.toFixed(2)}`);
+      document.querySelectorAll(".bill-total").forEach(el => el.innerText = `₹${total.toFixed(2)}`);
+      document.querySelectorAll(".checkout-btn").forEach(btn => btn.disabled = cart.length === 0);
+      document.querySelectorAll(".checkout-wa-btn").forEach(btn => btn.disabled = cart.length === 0);
+
+      updatePaymentButtons();
+      updateCartMetaDisplay();
+      lucide.createIcons();
+    }
+
+    function calculateTotals() {
+      renderCartUI();
+    }
+
+    function setPaymentMethod(method) {
+      paymentMethod = method;
+      updatePaymentButtons();
+    }
+
+    function updatePaymentButtons() {
+      ['cash', 'upi', 'card'].forEach(m => {
+        document.querySelectorAll(`.pay-btn-${m}`).forEach(b => {
+          if (paymentMethod === m) {
+            b.classList.add("border-blue-500", "bg-blue-50/50", "text-blue-800");
+            b.classList.remove("border-slate-200", "bg-white", "text-slate-700");
+          } else {
+            b.classList.remove("border-blue-500", "bg-blue-50/50", "text-blue-800");
+            b.classList.add("border-slate-200", "bg-white", "text-slate-700");
+          }
+        });
+      });
+    }
+
+    function openMobileCartDrawer() {
+      document.getElementById("mobileCartModal").classList.remove("hidden");
+    }
+
+    function closeMobileCartDrawer() {
+      document.getElementById("mobileCartModal").classList.add("hidden");
+    }
+
+    // ================= CHECKOUT & RECEIPT (EZO DUAL ACTIONS) =================
+
+    async function checkoutOrder(autoWhatsApp = false) {
+      if (cart.length === 0) return;
+
+      const subtotal = cart.reduce((s, i) => s + (i.price * i.qty), 0);
+      const discount = Math.min(subtotal, Math.max(0, discountAmount));
+
+      const payload = {
+        order_type: orderType,
+        customer: (customerName || customerPhone) ? { name: customerName || "Guest", phone: customerPhone || null } : null,
+        items: cart.map(i => ({
+          product_id: i.product_id,
+          name: i.name,
+          price: i.price,
+          qty: i.qty,
+          notes: i.notes
+        })),
+        discount: Number(discount),
+        payment_method: paymentMethod
+      };
+
+      document.querySelectorAll(".checkout-btn").forEach(b => b.disabled = true);
+      document.querySelectorAll(".checkout-wa-btn").forEach(b => b.disabled = true);
+
+      try {
+        const res = await fetch("/api/orders", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Order creation failed");
+
+        showToast(`Bill #${data.order_id} recorded!`);
+        closeMobileCartDrawer();
+
+        await showOrderReceipt(data.order_id);
+
+        if (autoWhatsApp) {
+          triggerWhatsAppSend();
+        }
+
+        cart = [];
+        customerName = "";
+        customerPhone = "";
+        discountAmount = 0;
+        document.querySelectorAll(".cust-name-input").forEach(i => i.value = "");
+        document.querySelectorAll(".cust-phone-input").forEach(i => i.value = "");
+        document.querySelectorAll(".bill-discount-input").forEach(i => i.value = "0");
+        renderCartUI();
+        renderProducts();
+
+        fetchDashboardData();
+        fetchKitchenItems(false);
+      } catch (err) {
+        showToast(err.message, "error");
+      } finally {
+        document.querySelectorAll(".checkout-btn").forEach(b => b.disabled = false);
+        document.querySelectorAll(".checkout-wa-btn").forEach(b => b.disabled = false);
+      }
+    }
+
+    async function showOrderReceipt(orderId) {
+      try {
+        const res = await fetch(`/api/orders/${orderId}/receipt-text`);
+        const data = await res.json();
+        lastReceiptData = data;
+        lastReceiptOrder = data.order;
+
+        const { order, items } = data;
+        document.getElementById("receiptOrderId").innerText = `#${order.id}`;
+        document.getElementById("receiptDateTime").innerText = new Date(order.created_at || Date.now()).toLocaleString("en-IN", {
+          day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit"
+        });
+        document.getElementById("receiptOrderType").innerText = order.order_type.toUpperCase();
+        document.getElementById("receiptCustomer").innerText = order.customer_name ? `${order.customer_name} ${order.customer_phone ? '(' + order.customer_phone + ')' : ''}` : 'Guest';
+        document.getElementById("receiptPayment").innerText = order.payment_method;
+
+        document.getElementById("receiptItemsBody").innerHTML = items.map(i => `
+          <tr class="border-b border-slate-100">
+            <td class="py-1">
+              ${i.product_name}
+              ${i.notes ? `<div class="text-[8px] text-slate-400 italic">${i.notes}</div>` : ''}
+            </td>
+            <td class="py-1 text-center font-bold">${i.qty}</td>
+            <td class="py-1 text-right">₹${Number(i.price).toFixed(2)}</td>
+            <td class="py-1 text-right font-bold">₹${Number(i.amount).toFixed(2)}</td>
+          </tr>
+        `).join("");
+
+        document.getElementById("receiptSubtotal").innerText = `₹${Number(order.subtotal).toFixed(2)}`;
+        document.getElementById("receiptDiscount").innerText = `-₹${Number(order.discount).toFixed(2)}`;
+        document.getElementById("receiptTotal").innerText = `₹${Number(order.total).toFixed(2)}`;
+
+        // WhatsApp receipt status badge
+        const waBadge = document.getElementById("receiptWaStatusBadge");
+        if (waBadge) {
+          if (order.whatsapp_status === 'sent') {
+            waBadge.innerHTML = `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 shadow-xs"><i data-lucide="check-check" class="w-4 h-4 text-emerald-600"></i> WhatsApp Bill Auto-Sent to ${order.customer_phone || ''}</span>`;
+            waBadge.classList.remove("hidden");
+          } else if (order.whatsapp_status === 'failed') {
+            waBadge.innerHTML = `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800 border border-rose-300 shadow-xs"><i data-lucide="alert-circle" class="w-4 h-4 text-rose-600"></i> Cloud API delivery failed. Click below to retry.</span>`;
+            waBadge.classList.remove("hidden");
+          } else {
+            waBadge.classList.add("hidden");
+          }
+        }
+
+        const modal = document.getElementById("receiptModal");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+        lucide.createIcons();
+      } catch (err) {
+        showToast("Failed to load invoice receipt", "error");
+      }
+    }
+
+    function closeReceiptModal() {
+      const modal = document.getElementById("receiptModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    // ================= WHATSAPP INTEGRATION & CLOUD API =================
+
+    let waConfigState = { configured: false, autoSend: false, phoneNumberId: "", apiVersion: "v23.0" };
+
+    async function fetchWhatsAppStatus() {
+      try {
+        const res = await fetch("/api/whatsapp/settings");
+        const data = await res.json();
+        waConfigState = data;
+
+        const dot = document.getElementById("waStatusDot");
+        const text = document.getElementById("waStatusText");
+        const btn = document.getElementById("headerWaBtn");
+
+        if (data.configured) {
+          dot.className = "w-2 h-2 rounded-full bg-emerald-400 animate-pulse";
+          text.innerText = "WhatsApp Active";
+          btn.className = "px-2.5 sm:px-3 py-1.5 rounded-xl border border-emerald-500/40 bg-emerald-950/50 hover:bg-emerald-900/70 text-emerald-300 text-xs font-bold shadow-xs flex items-center gap-1.5 transition active:scale-95";
+        } else {
+          dot.className = "w-2 h-2 rounded-full bg-slate-400";
+          text.innerText = "WhatsApp API";
+          btn.className = "px-2.5 sm:px-3 py-1.5 rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold shadow-xs flex items-center gap-1.5 transition active:scale-95";
+        }
+
+        // Fill modal fields
+        if (data.configured) {
+          document.getElementById("waTokenInput").placeholder = "•••••••••••••••••••• (Saved)";
+          document.getElementById("waPhoneIdInput").value = data.phoneNumberId || "";
+        } else {
+          document.getElementById("waTokenInput").placeholder = "EAA...";
+          document.getElementById("waPhoneIdInput").value = "";
+        }
+        document.getElementById("waApiVersionInput").value = data.apiVersion || "v23.0";
+        document.getElementById("waAutoSendInput").checked = data.autoSend !== false;
+
+        // Update modal status banner
+        const statusCard = document.getElementById("waStatusCard");
+        const iconWrapper = document.getElementById("waStatusIconWrapper");
+        const headline = document.getElementById("waStatusHeadline");
+        const desc = document.getElementById("waStatusDesc");
+
+        if (data.configured) {
+          statusCard.className = "p-3.5 rounded-2xl border transition flex items-start gap-3 bg-emerald-50/80 border-emerald-200 text-emerald-900";
+          iconWrapper.className = "w-7 h-7 rounded-xl bg-emerald-600 text-white flex items-center justify-center flex-shrink-0 mt-0.5";
+          iconWrapper.innerHTML = `<i data-lucide="check-circle" class="w-4 h-4"></i>`;
+          headline.innerText = "WhatsApp Cloud API Connected";
+          desc.innerHTML = `Bills will be sent from Meta Phone Number ID: <strong class="font-mono text-emerald-800">${data.phoneNumberId}</strong>. Auto-send on checkout is <strong>${data.autoSend ? 'ON' : 'OFF'}</strong>.`;
+        } else {
+          statusCard.className = "p-3.5 rounded-2xl border transition flex items-start gap-3 bg-amber-50/80 border-amber-200 text-amber-900";
+          iconWrapper.className = "w-7 h-7 rounded-xl bg-amber-500 text-white flex items-center justify-center flex-shrink-0 mt-0.5";
+          iconWrapper.innerHTML = `<i data-lucide="alert-triangle" class="w-4 h-4"></i>`;
+          headline.innerText = "WhatsApp API Not Connected";
+          desc.innerText = "Enter your Meta Graph API Access Token and Phone Number ID below to start automatically sending bills to customers.";
+        }
+        lucide.createIcons();
+      } catch (err) {
+        console.error("Failed to fetch WhatsApp status", err);
+      }
+    }
+
+    function openWhatsAppModal() {
+      fetchWhatsAppStatus();
+      document.getElementById("waTestResultBox").classList.add("hidden");
+      const modal = document.getElementById("whatsappModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      lucide.createIcons();
+    }
+
+    function closeWhatsAppModal() {
+      const modal = document.getElementById("whatsappModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function toggleTokenVisibility() {
+      const input = document.getElementById("waTokenInput");
+      const icon = document.getElementById("waTokenEyeIcon");
+      if (input.type === "password") {
+        input.type = "text";
+        icon.setAttribute("data-lucide", "eye-off");
+      } else {
+        input.type = "password";
+        icon.setAttribute("data-lucide", "eye");
+      }
+      lucide.createIcons();
+    }
+
+    async function handleWhatsAppSettingsSubmit(e) {
+      e.preventDefault();
+      const token = document.getElementById("waTokenInput").value.trim();
+      const phoneNumberId = document.getElementById("waPhoneIdInput").value.trim();
+      const apiVersion = document.getElementById("waApiVersionInput").value.trim() || "v23.0";
+      const autoSend = document.getElementById("waAutoSendInput").checked;
+
+      const btn = document.getElementById("saveWaSettingsBtn");
+      btn.disabled = true;
+      btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Saving...`;
+      lucide.createIcons();
+
+      try {
+        const payload = { phoneNumberId, apiVersion, autoSend };
+        if (token) payload.token = token;
+
+        const res = await fetch("/api/whatsapp/settings", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Save failed");
+
+        showToast("WhatsApp settings saved successfully!");
+        document.getElementById("waTokenInput").value = "";
+        await fetchWhatsAppStatus();
+      } catch (err) {
+        showToast(err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i data-lucide="check" class="w-4 h-4"></i> Save & Connect WhatsApp`;
+        lucide.createIcons();
+      }
+    }
+
+    async function sendWhatsAppTestMessage() {
+      const phoneInput = document.getElementById("waTestPhoneInput");
+      const phone = phoneInput.value.trim();
+      const resultBox = document.getElementById("waTestResultBox");
+      const btn = document.getElementById("waTestBtn");
+
+      if (!phone || phone.length < 10) {
+        showToast("Please enter a valid 10-digit mobile number", "error");
+        phoneInput.focus();
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = `<i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i>`;
+      resultBox.classList.add("hidden");
+
+      try {
+        const res = await fetch("/api/whatsapp/test", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ phone })
+        });
+        const data = await res.json();
+
+        resultBox.classList.remove("hidden");
+        if (data.ok) {
+          resultBox.className = "mt-2 p-2.5 rounded-xl text-xs font-medium border bg-emerald-50 border-emerald-200 text-emerald-800";
+          resultBox.innerHTML = `
+            <div class="flex items-center gap-1.5 font-bold mb-0.5">
+              <i data-lucide="check-circle" class="w-4 h-4 text-emerald-600"></i>
+              Test Message Sent Successfully!
+            </div>
+            <div>Sent to <strong>+${data.to}</strong>. Message ID: <code class="font-mono text-[10px] bg-emerald-100 px-1 py-0.5 rounded">${data.messageId}</code></div>
+          `;
+          showToast("Test WhatsApp message delivered!");
+        } else {
+          resultBox.className = "mt-2 p-2.5 rounded-xl text-xs font-medium border bg-rose-50 border-rose-200 text-rose-800";
+          resultBox.innerHTML = `
+            <div class="flex items-center gap-1.5 font-bold mb-0.5">
+              <i data-lucide="alert-circle" class="w-4 h-4 text-rose-600"></i>
+              Test Message Failed
+            </div>
+            <div>${data.error || "Unknown error"}</div>
+            ${data.details ? `<pre class="mt-1 text-[10px] bg-rose-100/60 p-1.5 rounded overflow-x-auto">${JSON.stringify(data.details, null, 2)}</pre>` : ''}
+          `;
+          showToast("WhatsApp test failed. Check error box.", "error");
+        }
+      } catch (err) {
+        resultBox.classList.remove("hidden");
+        resultBox.className = "mt-2 p-2.5 rounded-xl text-xs font-medium border bg-rose-50 border-rose-200 text-rose-800";
+        resultBox.innerText = `Network Error: ${err.message}`;
+        showToast(err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i data-lucide="play" class="w-3.5 h-3.5"></i> Test`;
+        lucide.createIcons();
+      }
+    }
+
+    async function triggerWhatsAppSend() {
+      if (!lastReceiptOrder) return;
+      let phone = lastReceiptOrder.customer_phone;
+      if (!phone) {
+        phone = prompt("Enter customer WhatsApp number (10 digits):");
+        if (!phone) return;
+      }
+
+      const btn = document.getElementById("modalWhatsAppBtn");
+      btn.disabled = true;
+      btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Sending...`;
+      lucide.createIcons();
+
+      try {
+        const res = await fetch("/api/whatsapp/send-receipt", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ phone, orderId: lastReceiptOrder.id })
+        });
+        const data = await res.json();
+
+        if (data.ok && data.method === "cloud_api") {
+          showToast("WhatsApp receipt sent via Cloud API!");
+          const waBadge = document.getElementById("receiptWaStatusBadge");
+          if (waBadge) {
+            waBadge.innerHTML = `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 shadow-xs"><i data-lucide="check-check" class="w-4 h-4 text-emerald-600"></i> WhatsApp Bill Sent to ${phone}</span>`;
+            waBadge.classList.remove("hidden");
+            lucide.createIcons();
+          }
+        } else if (data.directWaUrl) {
+          window.open(data.directWaUrl, "_blank");
+          showToast("Opening WhatsApp with formatted receipt...");
+        } else {
+          throw new Error("Unable to trigger WhatsApp receipt");
+        }
+      } catch (err) {
+        showToast(err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i data-lucide="message-square" class="w-4 h-4"></i> WhatsApp`;
+        lucide.createIcons();
+      }
+    }
+
+    async function resendOrderWhatsApp(orderId, currentPhone) {
+      let phone = currentPhone;
+      if (!phone) {
+        phone = prompt("Enter customer WhatsApp mobile number (10 digits):");
+        if (!phone) return;
+      }
+
+      showToast(`Sending WhatsApp bill #${orderId}...`, "info");
+      try {
+        const res = await fetch("/api/whatsapp/send-receipt", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ phone, orderId })
+        });
+        const data = await res.json();
+        if (data.ok && data.method === "cloud_api") {
+          showToast(`WhatsApp bill #${orderId} sent via Cloud API!`);
+          await fetchOrders();
+        } else if (data.directWaUrl) {
+          window.open(data.directWaUrl, "_blank");
+          showToast("Opening WhatsApp Web...");
+        } else {
+          throw new Error("Failed to send WhatsApp message");
+        }
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    // ================= INVENTORY & MENU (EZO STYLE) =================
+
+    function filterInventoryItems() {
+      renderInventoryTable();
+    }
+
+    function renderInventoryTable() {
+      const q = document.getElementById("inventorySearchInput").value.toLowerCase().trim();
+      const tbody = document.getElementById("inventoryTableBody");
+
+      let filtered = inventory;
+      if (q) {
+        filtered = filtered.filter(i => i.name.toLowerCase().includes(q) || (i.category_name && i.category_name.toLowerCase().includes(q)));
+      }
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="text-center py-8 text-slate-400">No dishes found matching search.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(item => {
+        const imgUrl = item.image || "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400&q=80";
+        return `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="px-4 py-2.5">
+              <div class="w-11 h-11 rounded-xl bg-slate-100 overflow-hidden border border-slate-200">
+                <img src="${imgUrl}" alt="${item.name}" class="w-full h-full object-cover">
+              </div>
+            </td>
+            <td class="px-4 py-2.5">
+              <div class="font-extrabold text-slate-900">${item.name}</div>
+              <div class="text-[10px] text-slate-400 font-mono">#${item.id}</div>
+            </td>
+            <td class="px-4 py-2.5">
+              <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] font-bold">
+                ${item.category_name || 'Item'}
+              </span>
+            </td>
+            <td class="px-4 py-2.5 text-right font-black font-mono text-slate-900">₹${Number(item.price).toFixed(2)}</td>
+            <td class="px-4 py-2.5 text-center">
+              <span class="font-mono font-bold px-2 py-0.5 rounded-lg ${item.stock_qty <= 5 ? 'bg-rose-50 text-rose-600' : 'bg-slate-100 text-slate-700'}">
+                ${item.stock_qty}
+              </span>
+            </td>
+            <td class="px-4 py-2.5 text-center">
+              <button onclick="toggleProductAvailability(${item.id}, ${item.available ? 0 : 1})" class="px-2.5 py-1 rounded-full text-[10px] font-bold ${item.available ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'} transition">
+                ${item.available ? 'Active' : 'Hidden'}
+              </button>
+            </td>
+            <td class="px-4 py-2.5 text-right space-x-1 whitespace-nowrap">
+              <button onclick="editProductModal(${item.id})" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-lg transition">
+                Edit
+              </button>
+              <button onclick="deleteProductItem(${item.id}, '${item.name.replace(/'/g, "\\'")}')" class="px-2.5 py-1 bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs rounded-lg transition">
+                Delete
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      lucide.createIcons();
+    }
+
+    function previewSelectedImage(input) {
+      if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const preview = document.getElementById("prodImagePreview");
+          preview.src = e.target.result;
+          preview.classList.remove("hidden");
+          document.getElementById("prodImagePlaceholder").classList.add("hidden");
+          document.getElementById("prodImageUrlInput").value = "";
+        };
+        reader.readAsDataURL(input.files[0]);
+      }
+    }
+
+    function previewUrlImage(url) {
+      const preview = document.getElementById("prodImagePreview");
+      if (url && url.startsWith("http")) {
+        preview.src = url;
+        preview.classList.remove("hidden");
+        document.getElementById("prodImagePlaceholder").classList.add("hidden");
+        document.getElementById("prodImageFileInput").value = "";
+      } else if (!url) {
+        preview.classList.add("hidden");
+        document.getElementById("prodImagePlaceholder").classList.remove("hidden");
+      }
+    }
+
+    function openProductModal() {
+      document.getElementById("prodEditId").value = "";
+      document.getElementById("prodExistingImage").value = "";
+      document.getElementById("productModalTitle").innerText = "Add Menu Dish";
+      document.getElementById("productForm").reset();
+      document.getElementById("prodImagePreview").classList.add("hidden");
+      document.getElementById("prodImagePlaceholder").classList.remove("hidden");
+      document.getElementById("prodStockInput").value = 100;
+
+      const modal = document.getElementById("productModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      lucide.createIcons();
+    }
+
+    function editProductModal(id) {
+      const item = inventory.find(p => p.id === id);
+      if (!item) return;
+
+      document.getElementById("prodEditId").value = item.id;
+      document.getElementById("prodExistingImage").value = item.image || "";
+      document.getElementById("productModalTitle").innerText = "Edit Menu Dish";
+      document.getElementById("prodNameInput").value = item.name;
+      document.getElementById("prodCategorySelect").value = item.category_id || "";
+      document.getElementById("prodPriceInput").value = item.price;
+      document.getElementById("prodStockInput").value = item.stock_qty;
+
+      const preview = document.getElementById("prodImagePreview");
+      if (item.image) {
+        preview.src = item.image;
+        preview.classList.remove("hidden");
+        document.getElementById("prodImagePlaceholder").classList.add("hidden");
+        if (item.image.startsWith("http")) {
+          document.getElementById("prodImageUrlInput").value = item.image;
+        }
+      } else {
+        preview.classList.add("hidden");
+        document.getElementById("prodImagePlaceholder").classList.remove("hidden");
+      }
+
+      const modal = document.getElementById("productModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      lucide.createIcons();
+    }
+
+    function closeProductModal() {
+      const modal = document.getElementById("productModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    async function handleProductSubmit(e) {
+      e.preventDefault();
+      const editId = document.getElementById("prodEditId").value;
+      const name = document.getElementById("prodNameInput").value.trim();
+      const category_id = document.getElementById("prodCategorySelect").value;
+      const price = parseFloat(document.getElementById("prodPriceInput").value);
+      const stock_qty = parseInt(document.getElementById("prodStockInput").value);
+      const fileInput = document.getElementById("prodImageFileInput");
+      const urlInput = document.getElementById("prodImageUrlInput").value.trim();
+      const existingImg = document.getElementById("prodExistingImage").value;
+
+      const btn = document.getElementById("saveProdBtn");
+      btn.disabled = true;
+      btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Saving...`;
+      lucide.createIcons();
+
+      try {
+        const formData = new FormData();
+        formData.append("name", name);
+        formData.append("category_id", category_id);
+        formData.append("price", price);
+        formData.append("gst_rate", 0);
+        formData.append("stock_qty", stock_qty);
+
+        if (fileInput.files && fileInput.files[0]) {
+          formData.append("imageFile", fileInput.files[0]);
+        } else if (urlInput) {
+          formData.append("image", urlInput);
+        } else if (existingImg) {
+          formData.append("image", existingImg);
+        }
+
+        const endpoint = editId ? `/api/products/${editId}` : "/api/products";
+        const method = editId ? "PATCH" : "POST";
+
+        const res = await fetch(endpoint, {
+          method,
+          body: formData
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Save failed");
+
+        showToast(editId ? "Dish updated!" : "New dish added!");
+        closeProductModal();
+
+        await Promise.all([fetchInventory(), fetchProducts()]);
+        renderProducts();
+        renderCategories();
+        renderInventoryTable();
+      } catch (err) {
+        showToast(err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i data-lucide="check" class="w-4 h-4"></i> Save Item`;
+        lucide.createIcons();
+      }
+    }
+
+    async function toggleProductAvailability(id, nextState) {
+      try {
+        const res = await fetch(`/api/products/${id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ available: nextState })
+        });
+        if (!res.ok) throw new Error("Status update failed");
+        await Promise.all([fetchInventory(), fetchProducts()]);
+        renderProducts();
+        renderInventoryTable();
+        showToast(nextState ? "Item active on POS" : "Item hidden from POS");
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    async function deleteProductItem(id, name) {
+      if (!confirm(`Are you sure you want to delete "${name}"?`)) return;
+      try {
+        const res = await fetch(`/api/products/${id}`, { method: "DELETE" });
+        if (!res.ok) throw new Error("Delete failed");
+        showToast(`"${name}" deleted!`);
+        await Promise.all([fetchInventory(), fetchProducts()]);
+        renderProducts();
+        renderCategories();
+        renderInventoryTable();
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    // ================= KITCHEN DISPLAY SYSTEM (KOT) =================
+
+    function filterKotStatus(status) {
+      currentKotFilter = status;
+      document.querySelectorAll(".kot-filter-btn").forEach(b => {
+        b.classList.remove("active", "bg-blue-600", "text-white");
+        b.classList.add("text-slate-600");
+      });
+      const btn = document.getElementById(`kot-filter-${status}`);
+      if (btn) {
+        btn.classList.add("active", "bg-blue-600", "text-white");
+        btn.classList.remove("text-slate-600");
+      }
+      renderKitchenTickets();
+    }
+
+    function renderKitchenTickets() {
+      const container = document.getElementById("kitchenTicketsGrid");
+      let items = kitchenItems;
+      if (currentKotFilter !== "all") {
+        items = items.filter(i => i.kitchen_status === currentKotFilter);
+      }
+
+      if (items.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full py-16 text-center text-slate-400">
+            <i data-lucide="chef-hat" class="w-12 h-12 mx-auto stroke-1 mb-2 opacity-30"></i>
+            <p class="font-bold text-sm">Kitchen is clear!</p>
+            <p class="text-xs mt-1">No pending orders</p>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      container.innerHTML = items.map(i => {
+        const statusColors = {
+          new: "bg-amber-50 text-amber-700 border-amber-200",
+          preparing: "bg-blue-50 text-blue-700 border-blue-200",
+          ready: "bg-emerald-50 text-emerald-700 border-emerald-200"
+        };
+        const statusText = {
+          new: "NEW TICKET",
+          preparing: "PREPARING",
+          ready: "READY FOR PICKUP"
+        };
+
+        return `
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-1 mb-2">
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-md border ${statusColors[i.kitchen_status] || 'bg-slate-100'}">
+                  ${statusText[i.kitchen_status] || i.kitchen_status.toUpperCase()}
+                </span>
+                <span class="text-[11px] font-bold text-slate-400 font-mono">Bill #${i.order_id}</span>
+              </div>
+
+              <div class="flex items-baseline gap-2 mb-2">
+                <span class="text-xl font-black font-mono text-blue-600">${i.qty}x</span>
+                <h4 class="text-base font-extrabold text-slate-900 leading-tight">${i.product_name}</h4>
+              </div>
+
+              <div class="text-xs text-slate-500 space-y-1 mb-3 bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                <div class="flex justify-between">
+                  <span>Type:</span>
+                  <strong class="text-slate-800 capitalize">${i.order_type}</strong>
+                </div>
+                ${i.notes ? `
+                  <div class="pt-1 border-t border-slate-200/60 text-amber-800 font-medium">
+                    <span class="font-bold">Note:</span> "${i.notes}"
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+
+            <div class="pt-2 border-t border-slate-100">
+              ${i.kitchen_status === "new" ? `
+                <button onclick="updateKitchenItemStatus(${i.id}, 'preparing')" class="w-full py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow-xs transition">
+                  Start Preparing
+                </button>
+              ` : i.kitchen_status === "preparing" ? `
+                <button onclick="updateKitchenItemStatus(${i.id}, 'ready')" class="w-full py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-xs transition">
+                  Mark as Ready
+                </button>
+              ` : `
+                <button onclick="updateKitchenItemStatus(${i.id}, 'served')" class="w-full py-2 bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs rounded-xl shadow-xs transition">
+                  Mark as Served
+                </button>
+              `}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      lucide.createIcons();
+    }
+
+    async function updateKitchenItemStatus(itemId, nextStatus) {
+      try {
+        const res = await fetch(`/api/kitchen/${itemId}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ status: nextStatus })
+        });
+        if (!res.ok) throw new Error("Status update failed");
+        showToast(`Item status: ${nextStatus}`);
+        fetchKitchenItems(false);
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    // ================= ORDERS HISTORY =================
+
+    function filterOrders() {
+      const q = document.getElementById("orderSearchInput").value.toLowerCase().trim();
+      const startPicker = document.getElementById("orderStartDateFilter");
+      const endPicker = document.getElementById("orderEndDateFilter");
+      const clearBtn = document.getElementById("orderDateClearBtn");
+
+      let start = startPicker ? startPicker.value : "";
+      let end = endPicker ? endPicker.value : "";
+
+      if (start || end) {
+        if (clearBtn) clearBtn.classList.remove("hidden");
+      } else {
+        if (clearBtn) clearBtn.classList.add("hidden");
+      }
+
+      if (start && end && start > end) {
+        const tmp = start;
+        start = end;
+        end = tmp;
+        if (startPicker) startPicker.value = start;
+        if (endPicker) endPicker.value = end;
+      }
+
+      const filtered = orders.filter(o => {
+        const matchesQuery = !q || 
+          String(o.id).includes(q) || 
+          (o.customer_name && o.customer_name.toLowerCase().includes(q)) || 
+          (o.customer_phone && o.customer_phone.includes(q));
+
+        let matchesDate = true;
+        if (start || end) {
+          const orderDate = new Date(o.created_at || Date.now()).toLocaleDateString('en-CA');
+          if (start && end) {
+            matchesDate = orderDate >= start && orderDate <= end;
+          } else if (start) {
+            matchesDate = orderDate >= start;
+          } else if (end) {
+            matchesDate = orderDate <= end;
+          }
+        }
+
+        return matchesQuery && matchesDate;
+      });
+
+      renderOrdersTable(filtered);
+    }
+
+    function clearOrderDateFilter() {
+      const startPicker = document.getElementById("orderStartDateFilter");
+      const endPicker = document.getElementById("orderEndDateFilter");
+      if (startPicker) startPicker.value = "";
+      if (endPicker) endPicker.value = "";
+      filterOrders();
+    }
+
+    function renderOrdersTable(data) {
+      const tbody = document.getElementById("ordersTableBody");
+      if (!data || data.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" class="text-center py-12 text-slate-400">No bills generated yet.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = data.map(o => {
+        const waBadge = o.whatsapp_status === 'sent'
+          ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200"><i data-lucide="check-check" class="w-3 h-3 text-emerald-600"></i> Sent</span>`
+          : o.whatsapp_status === 'failed'
+          ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200"><i data-lucide="alert-circle" class="w-3 h-3 text-rose-600"></i> Failed</span>`
+          : o.customer_phone
+          ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500">Pending</span>`
+          : `<span class="text-slate-300 text-[10px] font-mono">—</span>`;
+
+        return `
+        <tr class="hover:bg-slate-50 transition">
+          <td class="px-4 py-3 font-mono font-bold text-slate-900">#${o.id}</td>
+          <td class="px-4 py-3 text-slate-500 whitespace-nowrap">
+            ${new Date(o.created_at || Date.now()).toLocaleDateString([], {month:'short', day:'numeric'})}
+            <span class="text-[10px] text-slate-400 block">${new Date(o.created_at || Date.now()).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}</span>
+          </td>
+          <td class="px-4 py-3">
+            <div class="font-bold text-slate-800">${o.customer_name || 'Guest'}</div>
+            ${o.customer_phone ? `<div class="text-[10px] text-slate-400 font-mono">${o.customer_phone}</div>` : ''}
+          </td>
+          <td class="px-4 py-3">
+            <span class="capitalize text-slate-700 font-semibold">${o.order_type}</span>
+          </td>
+          <td class="px-4 py-3 uppercase font-semibold text-slate-600">${o.payment_method || 'CASH'}</td>
+          <td class="px-4 py-3 text-right font-mono font-bold text-slate-900">₹${Number(o.total).toFixed(2)}</td>
+          <td class="px-4 py-3 text-center">
+            ${waBadge}
+          </td>
+          <td class="px-4 py-3 text-center">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${o.status === 'paid' ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">
+              ${o.status.toUpperCase()}
+            </span>
+          </td>
+          <td class="px-4 py-3 text-right space-x-1 whitespace-nowrap">
+            <button onclick="showOrderReceipt(${o.id})" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-lg transition">
+              Receipt
+            </button>
+            <button onclick="resendOrderWhatsApp(${o.id}, '${o.customer_phone || ''}')" title="Send WhatsApp Bill" class="px-2.5 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold text-xs rounded-lg transition inline-flex items-center gap-1">
+              <i data-lucide="message-square" class="w-3.5 h-3.5"></i>
+            </button>
+            ${o.status === 'paid' ? `
+              <button onclick="cancelOrder(${o.id})" class="px-2.5 py-1 bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs rounded-lg transition">
+                Cancel
+              </button>
+            ` : ''}
+          </td>
+        </tr>
+      `}).join("");
+
+      lucide.createIcons();
+    }
+
+    async function cancelOrder(orderId) {
+      if (!confirm(`Are you sure you want to cancel Bill #${orderId}?`)) return;
+      try {
+        const res = await fetch(`/api/orders/${orderId}/cancel`, { method: "POST" });
+        if (!res.ok) throw new Error("Order cancel failed");
+        showToast(`Bill #${orderId} marked cancelled`, "info");
+        await fetchOrders();
+        fetchDashboardData();
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    // ==========================================================
+    // PWA (PROGRESSIVE WEB APP) & MOBILE INSTALLATION LOGIC
+    // ==========================================================
+    let deferredInstallPrompt = null;
+
+    // Register Service Worker for PWA Offline & Mobile Installation
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/sw.js").then((reg) => {
+          console.log("Service Worker registered with scope:", reg.scope);
+        }).catch((err) => {
+          console.warn("Service Worker registration failed:", err);
+        });
+      });
+    }
+
+    // Capture beforeinstallprompt event (Android / Chrome / Edge)
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      
+      // Auto-show banner on mobile browsers if not running in standalone mode and not dismissed
+      if (!isAppStandalone() && !sessionStorage.getItem("pwaBannerDismissed")) {
+        const banner = document.getElementById("pwaBanner");
+        if (banner) banner.classList.remove("hidden");
+      }
+      
+      const headerBtn = document.getElementById("headerInstallBtn");
+      if (headerBtn) headerBtn.classList.remove("hidden");
+    });
+
+    // Detect when user successfully installs the app
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      const banner = document.getElementById("pwaBanner");
+      if (banner) banner.classList.add("hidden");
+      showToast("🎉 Ice & Fire POS installed to your mobile home screen!", "success");
+    });
+
+    function isAppStandalone() {
+      return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+    }
+
+    function openInstallModal() {
+      const modal = document.getElementById("installModal");
+      if (!modal) return;
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+
+      // Set dynamic QR Code for current hosted URL
+      const qrImg = document.getElementById("installQrImg");
+      if (qrImg) {
+        const currentOrigin = window.location.origin || window.location.href;
+        qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(currentOrigin)}`;
+      }
+
+      // Check standalone status
+      const directBtn = document.getElementById("directInstallBtn");
+      if (isAppStandalone()) {
+        if (directBtn) {
+          directBtn.innerHTML = `<i data-lucide="check-circle" class="w-4 h-4 text-emerald-300"></i> App Already Installed`;
+          directBtn.disabled = true;
+          directBtn.className = "w-full py-2.5 px-4 bg-emerald-600 text-white font-extrabold text-xs rounded-xl shadow-xs flex items-center justify-center gap-2 cursor-default";
+        }
+      } else {
+        if (directBtn) {
+          directBtn.innerHTML = `<i data-lucide="smartphone" class="w-4 h-4"></i> Add to Mobile Screen`;
+          directBtn.disabled = false;
+          directBtn.className = "w-full py-2.5 px-4 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-extrabold text-xs rounded-xl shadow-md shadow-blue-600/30 flex items-center justify-center gap-2 transition active:scale-95";
+        }
+      }
+      lucide.createIcons();
+    }
+
+    function closeInstallModal() {
+      const modal = document.getElementById("installModal");
+      if (modal) {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+    }
+
+    function triggerNativeInstallPrompt() {
+      if (isAppStandalone()) {
+        showToast("Ice & Fire POS is already running as an installed app!", "info");
+        return;
+      }
+
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        deferredInstallPrompt.userChoice.then((choiceResult) => {
+          if (choiceResult.outcome === "accepted") {
+            showToast("Installing Ice & Fire POS to your home screen...", "success");
+            closeInstallModal();
+          }
+          deferredInstallPrompt = null;
+        });
+      } else {
+        // Fallback guidance for iOS or when browser hides install prompt
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+        if (isIOS) {
+          showToast("iPhone: Tap the Share button (⎋) at the bottom, then 'Add to Home Screen' (➕)", "info", 6000);
+        } else {
+          showToast("Android: Tap the three dots (⋮) in your browser menu and choose 'Install app' or 'Add to Home screen'", "info", 6000);
+        }
+      }
+    }
+
+    function dismissPwaBanner() {
+      const banner = document.getElementById("pwaBanner");
+      if (banner) banner.classList.add("hidden");
+      sessionStorage.setItem("pwaBannerDismissed", "true");
+    }
+
+    // Auto-check on mobile start: if mobile device and not standalone, show banner after 2s
+    setTimeout(() => {
+      const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+      if (isMobile && !isAppStandalone() && !sessionStorage.getItem("pwaBannerDismissed")) {
+        const banner = document.getElementById("pwaBanner");
+        if (banner) banner.classList.remove("hidden");
+      }
+    }, 2000);
+  </script>
+</body>
+</html>

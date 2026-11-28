@@ -1,0 +1,1188 @@
+// Initial Menu Catalog for Ice & Fire POS
+export const INITIAL_CATEGORIES = [
+  {
+    "id": 1,
+    "name": "Sandwich",
+    "image": "/dishes/2.jpg"
+  },
+  {
+    "id": 2,
+    "name": "Triple Layer Sandwich",
+    "image": "/dishes/13.jpg"
+  },
+  {
+    "id": 3,
+    "name": "Burger",
+    "image": "/dishes/21.jpg"
+  },
+  {
+    "id": 4,
+    "name": "Fries",
+    "image": "/dishes/26.jpg"
+  },
+  {
+    "id": 5,
+    "name": "Maggie",
+    "image": "/dishes/48.jpg"
+  },
+  {
+    "id": 6,
+    "name": "Pizza",
+    "image": "/dishes/36.jpg"
+  },
+  {
+    "id": 7,
+    "name": "Momos",
+    "image": "/dishes/52.jpg"
+  },
+  {
+    "id": 8,
+    "name": "Shakes & Cold Coffee",
+    "image": "/dishes/66.jpg"
+  },
+  {
+    "id": 9,
+    "name": "Combos",
+    "image": "/dishes/28.jpg"
+  },
+  {
+    "id": 10,
+    "name": "Party Saver Combos",
+    "image": "/dishes/41.jpg"
+  },
+  {
+    "id": 11,
+    "name": "Add-ons & Specials",
+    "image": "/dishes/73.jpg"
+  },
+  {
+    "id": 12,
+    "name": "Event Menu",
+    "image": "/dishes/28.jpg"
+  }
+];
+
+export const INITIAL_PRODUCTS = [
+  {
+    "id": 1,
+    "category_id": 1,
+    "name": "Cheese Corn Sandwich",
+    "price": 70,
+    "gst_rate": 0,
+    "stock_qty": 99,
+    "available": 1,
+    "image": "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=500&q=80",
+    "category_name": "Sandwich"
+  },
+  {
+    "id": 2,
+    "category_id": 1,
+    "name": "Veg Cheese Sandwich",
+    "price": 70,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "/dishes/2.jpg",
+    "category_name": "Sandwich"
+  },
+  {
+    "id": 3,
+    "category_id": 1,
+    "name": "Cheese Chatni Sandwich",
+    "price": 70,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "/dishes/3.jpg",
+    "category_name": "Sandwich"
+  },
+  {
+    "id": 4,
+    "category_id": 1,
+    "name": "Veg Schezwan Sandwich",
+    "price": 80,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "/dishes/4.jpg",
+    "category_name": "Sandwich"
+  },
+  {
+    "id": 5,
+    "category_id": 1,
+    "name": "Peri Peri Sandwich",
+    "price": 80,
+    "gst_rate": 0,
+    "stock_qty": 99,
+    "available": 1,
+    "image": "/dishes/5.jpg",
+    "category_name": "Sandwich"
+  },
+  {
+    "id": 6,
+    "category_id": 1,
+    "name": "Paneer Sandwich",
+    "price": 110,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "/dishes/6.jpg",
+    "category_name": "Sandwich"
+  },
+  {
+    "id": 7,
+    "category_id": 1,
+    "name": "Paneer Tandoori Sandwich",
+    "price": 110,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "/dishes/7.jpg",
+    "category_name": "Sandwich"
+  },
+  {
+    "id": 8,
+    "category_id": 1,
+    "name": "Paneer Makhani Sandwich",
+    "price": 110,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "https://images.unsplash.com/photo-1619860860774-1e2e17343432?w=500&q=80",
+    "category_name": "Sandwich"
+  },
+  {
+    "id": 9,
+    "category_id": 1,
+    "name": "Paneer Tikka Sandwich",
+    "price": 110,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "https://images.unsplash.com/photo-1619860860774-1e2e17343432?w=500&q=80",
+    "category_name": "Sandwich"
+  },
+  {
+    "id": 10,
+    "category_id": 1,
+    "name": "Paneer Peri Peri Sandwich",
+    "price": 110,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "https://images.unsplash.com/photo-1619860860774-1e2e17343432?w=500&q=80",
+    "category_name": "Sandwich"
+  },
+  {
+    "id": 11,
+    "category_id": 1,
+    "name": "Paneer Corn Sandwich",
+    "price": 100,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "/dishes/11.jpg",
+    "category_name": "Sandwich"
+  },
+  {
+    "id": 12,
+    "category_id": 1,
+    "name": "Paneer Veggi Sandwich",
+    "price": 100,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "https://images.unsplash.com/photo-1619860860774-1e2e17343432?w=500&q=80",
+    "category_name": "Sandwich"
+  },
+  {
+    "id": 13,
+    "category_id": 2,
+    "name": "Veggie Triple Layer Sandwich",
+    "price": 120,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "/dishes/13.jpg",
+    "category_name": "Triple Layer Sandwich"
+  },
+  {
+    "id": 14,
+    "category_id": 2,
+    "name": "Paneer Cheese Triple Layer",
+    "price": 150,
+    "gst_rate": 0,
+    "stock_qty": 99,
+    "available": 1,
+    "image": "/dishes/14.jpg",
+    "category_name": "Triple Layer Sandwich"
+  },
+  {
+    "id": 15,
+    "category_id": 2,
+    "name": "Tandoori Cheese Triple Layer",
+    "price": 150,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "/dishes/15.jpg",
+    "category_name": "Triple Layer Sandwich"
+  },
+  {
+    "id": 16,
+    "category_id": 2,
+    "name": "Schezwan Cheese Triple Layer",
+    "price": 150,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "/dishes/16.jpg",
+    "category_name": "Triple Layer Sandwich"
+  },
+  {
+    "id": 17,
+    "category_id": 2,
+    "name": "Makhani Cheese Triple Layer",
+    "price": 150,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "/dishes/17.jpg",
+    "category_name": "Triple Layer Sandwich"
+  },
+  {
+    "id": 18,
+    "category_id": 2,
+    "name": "Paneer Corn Cheese Triple Layer",
+    "price": 150,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "/dishes/18.jpg",
+    "category_name": "Triple Layer Sandwich"
+  },
+  {
+    "id": 19,
+    "category_id": 2,
+    "name": "Tikka Cheese Triple Layer",
+    "price": 150,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "/dishes/19.jpg",
+    "category_name": "Triple Layer Sandwich"
+  },
+  {
+    "id": 20,
+    "category_id": 2,
+    "name": "Peri Peri Cheese Triple Layer",
+    "price": 150,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "https://images.unsplash.com/photo-1554433607-66b5efe9d304?w=500&q=80",
+    "category_name": "Triple Layer Sandwich"
+  },
+  {
+    "id": 21,
+    "category_id": 3,
+    "name": "Veg Burger",
+    "price": 80,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "/dishes/21.jpg",
+    "category_name": "Burger"
+  },
+  {
+    "id": 22,
+    "category_id": 3,
+    "name": "Aloo Patty Burger",
+    "price": 80,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "/dishes/22.jpg",
+    "category_name": "Burger"
+  },
+  {
+    "id": 23,
+    "category_id": 3,
+    "name": "Classic Burger",
+    "price": 90,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "/dishes/23.jpg",
+    "category_name": "Burger"
+  },
+  {
+    "id": 24,
+    "category_id": 3,
+    "name": "Mexican Burger",
+    "price": 90,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "/dishes/24.jpg",
+    "category_name": "Burger"
+  },
+  {
+    "id": 25,
+    "category_id": 3,
+    "name": "Fries Burger",
+    "price": 110,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "/dishes/25.jpg",
+    "category_name": "Burger"
+  },
+  {
+    "id": 26,
+    "category_id": 4,
+    "name": "Plain Fries",
+    "price": 80,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "/dishes/26.jpg",
+    "category_name": "Fries"
+  },
+  {
+    "id": 27,
+    "category_id": 4,
+    "name": "Peri Peri Fries",
+    "price": 110,
+    "gst_rate": 0,
+    "stock_qty": 99,
+    "available": 1,
+    "image": "/dishes/27.jpg",
+    "category_name": "Fries"
+  },
+  {
+    "id": 28,
+    "category_id": 4,
+    "name": "Pizza French Fries (Special)",
+    "price": 160,
+    "gst_rate": 0,
+    "stock_qty": 99,
+    "available": 1,
+    "image": "/dishes/28.jpg",
+    "category_name": "Fries"
+  },
+  {
+    "id": 29,
+    "category_id": 5,
+    "name": "Masala Maggie",
+    "price": 70,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "https://images.unsplash.com/photo-1612927601601-6638404737ce?w=500&q=80",
+    "category_name": "Maggie"
+  },
+  {
+    "id": 30,
+    "category_id": 5,
+    "name": "Corn Maggie",
+    "price": 80,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "https://images.unsplash.com/photo-1612927601601-6638404737ce?w=500&q=80",
+    "category_name": "Maggie"
+  },
+  {
+    "id": 31,
+    "category_id": 5,
+    "name": "Veg Maggie",
+    "price": 80,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "https://images.unsplash.com/photo-1612927601601-6638404737ce?w=500&q=80",
+    "category_name": "Maggie"
+  },
+  {
+    "id": 32,
+    "category_id": 5,
+    "name": "Schezwan Maggie",
+    "price": 90,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=500&q=80",
+    "category_name": "Maggie"
+  },
+  {
+    "id": 33,
+    "category_id": 5,
+    "name": "Peri Peri Maggie",
+    "price": 90,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=500&q=80",
+    "category_name": "Maggie"
+  },
+  {
+    "id": 34,
+    "category_id": 5,
+    "name": "Cheese Maggie",
+    "price": 100,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=500&q=80",
+    "category_name": "Maggie"
+  },
+  {
+    "id": 35,
+    "category_id": 5,
+    "name": "Paneer Maggie",
+    "price": 110,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=500&q=80",
+    "category_name": "Maggie"
+  },
+  {
+    "id": 36,
+    "category_id": 6,
+    "name": "Margherita Pizza",
+    "price": 100,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "/dishes/36.jpg",
+    "category_name": "Pizza"
+  },
+  {
+    "id": 37,
+    "category_id": 6,
+    "name": "Onion Pizza",
+    "price": 120,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "/dishes/37.jpg",
+    "category_name": "Pizza"
+  },
+  {
+    "id": 38,
+    "category_id": 6,
+    "name": "Capsicum Pizza",
+    "price": 120,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "/dishes/38.jpg",
+    "category_name": "Pizza"
+  },
+  {
+    "id": 39,
+    "category_id": 6,
+    "name": "Corn Pizza",
+    "price": 120,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "/dishes/39.jpg",
+    "category_name": "Pizza"
+  },
+  {
+    "id": 40,
+    "category_id": 6,
+    "name": "Tomato Pizza",
+    "price": 120,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "/dishes/40.jpg",
+    "category_name": "Pizza"
+  },
+  {
+    "id": 41,
+    "category_id": 6,
+    "name": "Paneer Pizza",
+    "price": 130,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "/dishes/41.jpg",
+    "category_name": "Pizza"
+  },
+  {
+    "id": 42,
+    "category_id": 6,
+    "name": "Paneer Schezwan Pizza",
+    "price": 140,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "/dishes/42.jpg",
+    "category_name": "Pizza"
+  },
+  {
+    "id": 43,
+    "category_id": 6,
+    "name": "Paneer Tandoori Pizza",
+    "price": 140,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "/dishes/43.jpg",
+    "category_name": "Pizza"
+  },
+  {
+    "id": 44,
+    "category_id": 6,
+    "name": "Paneer Makhani Pizza",
+    "price": 140,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "/dishes/44.jpg",
+    "category_name": "Pizza"
+  },
+  {
+    "id": 45,
+    "category_id": 6,
+    "name": "Paneer Tikka Pizza",
+    "price": 140,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "/dishes/45.jpg",
+    "category_name": "Pizza"
+  },
+  {
+    "id": 46,
+    "category_id": 6,
+    "name": "Veggie Delight Pizza",
+    "price": 140,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "/dishes/46.jpg",
+    "category_name": "Pizza"
+  },
+  {
+    "id": 47,
+    "category_id": 6,
+    "name": "Fries Pizza (Special)",
+    "price": 150,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "/dishes/47.jpg",
+    "category_name": "Pizza"
+  },
+  {
+    "id": 48,
+    "category_id": 6,
+    "name": "Maggizza (Special)",
+    "price": 160,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "/dishes/48.jpg",
+    "category_name": "Pizza"
+  },
+  {
+    "id": 49,
+    "category_id": 6,
+    "name": "Paneer Peri Peri Pizza",
+    "price": 140,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "/dishes/49.jpg",
+    "category_name": "Pizza"
+  },
+  {
+    "id": 50,
+    "category_id": 6,
+    "name": "Paneer Corn Pizza",
+    "price": 140,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "/dishes/50.jpg",
+    "category_name": "Pizza"
+  },
+  {
+    "id": 51,
+    "category_id": 6,
+    "name": "Kadhai Paneer Pizza",
+    "price": 150,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "/dishes/51.jpg",
+    "category_name": "Pizza"
+  },
+  {
+    "id": 52,
+    "category_id": 7,
+    "name": "Veg Momo Steam (8 Pcs)",
+    "price": 80,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "/dishes/52.jpg",
+    "category_name": "Momos"
+  },
+  {
+    "id": 53,
+    "category_id": 7,
+    "name": "Veg Momo Fried (8 Pcs)",
+    "price": 90,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?w=500&q=80",
+    "category_name": "Momos"
+  },
+  {
+    "id": 54,
+    "category_id": 7,
+    "name": "Paneer Momo Steam (8 Pcs)",
+    "price": 90,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "/dishes/54.jpg",
+    "category_name": "Momos"
+  },
+  {
+    "id": 55,
+    "category_id": 7,
+    "name": "Paneer Momo Fried (8 Pcs)",
+    "price": 100,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?w=500&q=80",
+    "category_name": "Momos"
+  },
+  {
+    "id": 56,
+    "category_id": 7,
+    "name": "Peri Peri Momo Steam (8 Pcs)",
+    "price": 110,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "/dishes/56.jpg",
+    "category_name": "Momos"
+  },
+  {
+    "id": 57,
+    "category_id": 7,
+    "name": "Peri Peri Momo Fried (8 Pcs)",
+    "price": 130,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?w=500&q=80",
+    "category_name": "Momos"
+  },
+  {
+    "id": 58,
+    "category_id": 7,
+    "name": "Veg Kurkure Momo (8 Pcs)",
+    "price": 140,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "/dishes/58.jpg",
+    "category_name": "Momos"
+  },
+  {
+    "id": 59,
+    "category_id": 7,
+    "name": "Paneer Kurkure Momo (8 Pcs)",
+    "price": 160,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "/dishes/59.jpg",
+    "category_name": "Momos"
+  },
+  {
+    "id": 60,
+    "category_id": 7,
+    "name": "Makhani Gravy Momo (6 Pcs)",
+    "price": 150,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "/dishes/60.jpg",
+    "category_name": "Momos"
+  },
+  {
+    "id": 61,
+    "category_id": 7,
+    "name": "Tandoori Gravy Momo (6 Pcs)",
+    "price": 150,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "/dishes/61.jpg",
+    "category_name": "Momos"
+  },
+  {
+    "id": 62,
+    "category_id": 7,
+    "name": "Schezwan Gravy Momo (6 Pcs)",
+    "price": 150,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "/dishes/62.jpg",
+    "category_name": "Momos"
+  },
+  {
+    "id": 63,
+    "category_id": 7,
+    "name": "Tikka Gravy Momo (6 Pcs)",
+    "price": 150,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "/dishes/63.jpg",
+    "category_name": "Momos"
+  },
+  {
+    "id": 64,
+    "category_id": 7,
+    "name": "Peri Peri Gravy Momo (6 Pcs)",
+    "price": 150,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "/dishes/64.jpg",
+    "category_name": "Momos"
+  },
+  {
+    "id": 65,
+    "category_id": 7,
+    "name": "Pizza Gravy Momo (6 Pcs)",
+    "price": 160,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "/dishes/65.jpg",
+    "category_name": "Momos"
+  },
+  {
+    "id": 66,
+    "category_id": 8,
+    "name": "Cold Coffee",
+    "price": 90,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "/dishes/66.jpg",
+    "category_name": "Shakes & Cold Coffee"
+  },
+  {
+    "id": 67,
+    "category_id": 8,
+    "name": "Chocolate Shake",
+    "price": 90,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "/dishes/67.jpg",
+    "category_name": "Shakes & Cold Coffee"
+  },
+  {
+    "id": 68,
+    "category_id": 8,
+    "name": "Mango Shake",
+    "price": 100,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "/dishes/68.jpg",
+    "category_name": "Shakes & Cold Coffee"
+  },
+  {
+    "id": 69,
+    "category_id": 8,
+    "name": "Butterscotch Shake",
+    "price": 100,
+    "gst_rate": 0,
+    "stock_qty": 99,
+    "available": 1,
+    "image": "/dishes/69.jpg",
+    "category_name": "Shakes & Cold Coffee"
+  },
+  {
+    "id": 70,
+    "category_id": 8,
+    "name": "Pineapple Shake",
+    "price": 100,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "/dishes/70.jpg",
+    "category_name": "Shakes & Cold Coffee"
+  },
+  {
+    "id": 71,
+    "category_id": 8,
+    "name": "Strawberry Shake",
+    "price": 100,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "/dishes/71.jpg",
+    "category_name": "Shakes & Cold Coffee"
+  },
+  {
+    "id": 72,
+    "category_id": 8,
+    "name": "Kit Kat Shake",
+    "price": 120,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "/dishes/72.jpg",
+    "category_name": "Shakes & Cold Coffee"
+  },
+  {
+    "id": 73,
+    "category_id": 8,
+    "name": "Oreo Shake",
+    "price": 120,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "/dishes/73.jpg",
+    "category_name": "Shakes & Cold Coffee"
+  },
+  {
+    "id": 74,
+    "category_id": 8,
+    "name": "Blueberry Shake",
+    "price": 140,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "/dishes/74.jpg",
+    "category_name": "Shakes & Cold Coffee"
+  },
+  {
+    "id": 75,
+    "category_id": 8,
+    "name": "Gulkand Shake",
+    "price": 150,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "/dishes/75.jpg",
+    "category_name": "Shakes & Cold Coffee"
+  },
+  {
+    "id": 76,
+    "category_id": 9,
+    "name": "Any Sandwich + Any Fries",
+    "price": 160,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=500&q=80",
+    "category_name": "Combos"
+  },
+  {
+    "id": 77,
+    "category_id": 9,
+    "name": "Any Sandwich + Peri Peri Fries",
+    "price": 180,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=500&q=80",
+    "category_name": "Combos"
+  },
+  {
+    "id": 78,
+    "category_id": 9,
+    "name": "Any Pizza + Any Sandwich",
+    "price": 200,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=500&q=80",
+    "category_name": "Combos"
+  },
+  {
+    "id": 79,
+    "category_id": 9,
+    "name": "Any Pizza + Any Burger",
+    "price": 200,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=500&q=80",
+    "category_name": "Combos"
+  },
+  {
+    "id": 80,
+    "category_id": 9,
+    "name": "Any Pizza + Peri Peri Fries",
+    "price": 200,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=500&q=80",
+    "category_name": "Combos"
+  },
+  {
+    "id": 81,
+    "category_id": 9,
+    "name": "Burger + Any Fries",
+    "price": 200,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=500&q=80",
+    "category_name": "Combos"
+  },
+  {
+    "id": 82,
+    "category_id": 10,
+    "name": "Any 4 Pizza Combo",
+    "price": 450,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=500&q=80",
+    "category_name": "Party Saver Combos"
+  },
+  {
+    "id": 83,
+    "category_id": 10,
+    "name": "Any 4 Sandwich Combo",
+    "price": 350,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=500&q=80",
+    "category_name": "Party Saver Combos"
+  },
+  {
+    "id": 84,
+    "category_id": 10,
+    "name": "Any 4 Burger Combo",
+    "price": 350,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500&q=80",
+    "category_name": "Party Saver Combos"
+  },
+  {
+    "id": 85,
+    "category_id": 10,
+    "name": "Any 4 Burger + Fries Combo",
+    "price": 350,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500&q=80",
+    "category_name": "Party Saver Combos"
+  },
+  {
+    "id": 86,
+    "category_id": 10,
+    "name": "Any 2 Pizza + Any 2 Sandwich",
+    "price": 400,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=500&q=80",
+    "category_name": "Party Saver Combos"
+  },
+  {
+    "id": 87,
+    "category_id": 11,
+    "name": "Extra Cheese",
+    "price": 30,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "https://images.unsplash.com/photo-1486297678162-eb2a19b0a32d?w=500&q=80",
+    "category_name": "Add-ons & Specials"
+  },
+  {
+    "id": 88,
+    "category_id": 11,
+    "name": "Parcel Charge (per 2 Item)",
+    "price": 10,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=500&q=80",
+    "category_name": "Add-ons & Specials"
+  },
+  {
+    "id": 89,
+    "category_id": 11,
+    "name": "Unlimited Combo (Per Person)",
+    "price": 299,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=500&q=80",
+    "category_name": "Add-ons & Specials"
+  },
+  {
+    "id": 90,
+    "category_id": 11,
+    "name": "Water Bottle 500ml",
+    "price": 10,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "https://images.unsplash.com/photo-1548839140-29a749e1bc4e?w=500&q=80",
+    "category_name": "Add-ons & Specials"
+  },
+  {
+    "id": 91,
+    "category_id": 11,
+    "name": "Water Bottle 1L",
+    "price": 20,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "https://images.unsplash.com/photo-1602143407151-7111542de6e8?w=500&q=80",
+    "category_name": "Add-ons & Specials"
+  },
+  {
+    "id": 92,
+    "category_id": 12,
+    "name": "Salted Fries",
+    "price": 110,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "/dishes/26.jpg",
+    "category_name": "Event Menu"
+  },
+  {
+    "id": 93,
+    "category_id": 12,
+    "name": "Peri Peri Fries",
+    "price": 150,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "/dishes/27.jpg",
+    "category_name": "Event Menu"
+  },
+  {
+    "id": 94,
+    "category_id": 12,
+    "name": "Loaded Fries",
+    "price": 180,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "/dishes/28.jpg",
+    "category_name": "Event Menu"
+  },
+  {
+    "id": 95,
+    "category_id": 12,
+    "name": "Veg Burger",
+    "price": 120,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "/dishes/21.jpg",
+    "category_name": "Event Menu"
+  },
+  {
+    "id": 96,
+    "category_id": 12,
+    "name": "Classic Burger",
+    "price": 150,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "/dishes/23.jpg",
+    "category_name": "Event Menu"
+  },
+  {
+    "id": 97,
+    "category_id": 12,
+    "name": "Schezwan Burger",
+    "price": 150,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "/dishes/24.jpg",
+    "category_name": "Event Menu"
+  },
+  {
+    "id": 98,
+    "category_id": 12,
+    "name": "Fries Burger",
+    "price": 180,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "/dishes/25.jpg",
+    "category_name": "Event Menu"
+  },
+  {
+    "id": 99,
+    "category_id": 12,
+    "name": "Veg Burger + Fries / Peri Peri Fries",
+    "price": 220,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "/dishes/28.jpg",
+    "category_name": "Event Menu"
+  },
+  {
+    "id": 100,
+    "category_id": 12,
+    "name": "Classic Burger + Fries / Peri Peri Fries",
+    "price": 250,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "/dishes/28.jpg",
+    "category_name": "Event Menu"
+  },
+  {
+    "id": 101,
+    "category_id": 12,
+    "name": "Schezwan Burger + Fries / Peri Peri Fries",
+    "price": 250,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "/dishes/28.jpg",
+    "category_name": "Event Menu"
+  },
+  {
+    "id": 102,
+    "category_id": 12,
+    "name": "Fries Burger + Fries / Peri Peri Fries",
+    "price": 280,
+    "gst_rate": 0,
+    "stock_qty": 100,
+    "available": 1,
+    "image": "/dishes/28.jpg",
+    "category_name": "Event Menu"
+  }
+];

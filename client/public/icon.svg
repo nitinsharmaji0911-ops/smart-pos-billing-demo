@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="fireIceGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f97316"/>
+      <stop offset="50%" stop-color="#ef4444"/>
+      <stop offset="100%" stop-color="#3b82f6"/>
+    </linearGradient>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+  <!-- Background with rounded corners -->
+  <rect width="512" height="512" rx="112" fill="url(#bgGrad)"/>
+  <rect x="12" y="12" width="488" height="488" rx="100" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="4"/>
+  <!-- Central Badge Glow -->
+  <circle cx="256" cy="256" r="180" fill="url(#fireIceGrad)" opacity="0.95"/>
+  <circle cx="256" cy="256" r="162" fill="#0f172a"/>
+  <!-- Decorative Icons / Text -->
+  <path d="M256 120 C220 180, 200 210, 200 250 C200 280, 225 310, 256 310 C287 310, 312 280, 312 250 C312 210, 292 180, 256 120 Z" fill="url(#fireIceGrad)"/>
+  <text x="256" y="375" text-anchor="middle" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-weight="900" font-size="44" letter-spacing="4">ICE &amp; FIRE</text>
+  <text x="256" y="420" text-anchor="middle" fill="#f97316" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-weight="700" font-size="24" letter-spacing="6">POS APP</text>
+</svg>
