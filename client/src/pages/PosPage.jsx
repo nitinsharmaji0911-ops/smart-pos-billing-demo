@@ -30,25 +30,25 @@ export default function PosPage() {
   }, [categories]);
 
   return (
-    <div className="h-full flex flex-col md:flex-row overflow-hidden bg-zinc-50">
+    <div className="h-full flex flex-col md:flex-row overflow-hidden bg-[#0A0C10]">
       {/* Main Catalog View (Left Rail + Products) */}
       <div className="flex-1 flex flex-col h-full overflow-hidden">
         {/* Top Header: Search Bar & Dine-In / Takeaway Mode */}
-        <div className="bg-white px-3.5 py-2.5 sm:px-4 sm:py-3 border-b border-zinc-200/80 flex items-center justify-between gap-3 flex-shrink-0 z-10">
+        <div className="bg-[#0D1017] px-3.5 py-2.5 sm:px-4 sm:py-3 border-b border-[#1E2333] flex items-center justify-between gap-3 flex-shrink-0 z-10">
           {/* Minimalist Search Bar */}
           <div className="relative flex-1">
-            <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-2.5" />
+            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-2.5" />
             <input
               type="text"
-              placeholder="Search dishes, burgers, pizza..."
+              placeholder="Search dishes, burgers, pizza... (Ctrl + K)"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-8 py-2 bg-zinc-100/70 hover:bg-zinc-100 border border-zinc-200/70 rounded-xl text-xs font-medium text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:ring-1 focus:ring-zinc-900 focus:bg-white transition"
+              className="w-full pl-9 pr-8 py-2 bg-[#141824] hover:bg-[#181D2C] border border-[#23293D] rounded-xl text-xs font-medium text-slate-100 placeholder:text-slate-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 focus:border-emerald-500 transition"
             />
             {searchQuery && (
               <button
                 onClick={() => setSearchQuery('')}
-                className="absolute right-2.5 top-2.5 p-0.5 text-zinc-400 hover:text-zinc-600 rounded-full"
+                className="absolute right-2.5 top-2.5 p-0.5 text-slate-400 hover:text-white rounded-full"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -56,27 +56,27 @@ export default function PosPage() {
           </div>
 
           {/* Dine-In / Takeaway Selector */}
-          <div className="flex bg-zinc-100 p-0.5 rounded-xl border border-zinc-200/70 text-xs font-medium flex-shrink-0">
+          <div className="flex bg-[#141824] p-0.5 rounded-xl border border-[#23293D] text-xs font-medium flex-shrink-0">
             <button
               onClick={() => setOrderType('dine-in')}
-              className={`px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 text-xs ${
+              className={`px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 text-xs font-bold ${
                 orderType === 'dine-in'
-                  ? 'bg-zinc-950 text-white font-semibold shadow-2xs'
-                  : 'text-zinc-600 hover:text-zinc-900'
+                  ? 'bg-emerald-500 text-slate-950 shadow-glow-emerald'
+                  : 'text-slate-400 hover:text-white'
               }`}
             >
-              <Utensils className="w-3.5 h-3.5" />
+              <Utensils className="w-3.5 h-3.5 stroke-[2.5]" />
               <span>Dine-In</span>
             </button>
             <button
               onClick={() => setOrderType('takeaway')}
-              className={`px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 text-xs ${
+              className={`px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 text-xs font-bold ${
                 orderType === 'takeaway'
-                  ? 'bg-zinc-950 text-white font-semibold shadow-2xs'
-                  : 'text-zinc-600 hover:text-zinc-900'
+                  ? 'bg-emerald-500 text-slate-950 shadow-glow-emerald'
+                  : 'text-slate-400 hover:text-white'
               }`}
             >
-              <ShoppingBag className="w-3.5 h-3.5" />
+              <ShoppingBag className="w-3.5 h-3.5 stroke-[2.5]" />
               <span>Takeaway</span>
             </button>
           </div>
@@ -85,21 +85,21 @@ export default function PosPage() {
         {/* Split Layout: Left Category Rail + Right Product Grid */}
         <div className="flex-1 flex overflow-hidden">
           {/* Left Vertical Category Rail */}
-          <aside className="w-20 sm:w-24 md:w-28 bg-zinc-50 border-r border-zinc-200/70 flex flex-col overflow-y-auto no-scrollbar flex-shrink-0 select-none">
+          <aside className="w-20 sm:w-24 md:w-28 bg-[#0D1017] border-r border-[#1E2333] flex flex-col overflow-y-auto no-scrollbar flex-shrink-0 select-none">
             {/* 1. Top Event Menu Category (Priority before All) */}
             {eventCategory && (
               <button
                 onClick={() => setSelectedCategory(eventCategory.id)}
                 className={`w-full py-2.5 px-1.5 flex flex-col items-center justify-center transition-all relative ${
                   selectedCategory === eventCategory.id
-                    ? 'bg-amber-500/15 border-r-2 border-amber-600 text-amber-950 font-bold shadow-2xs'
-                    : 'text-amber-800 hover:bg-amber-100/70 border-r-2 border-transparent font-medium bg-amber-50/50'
+                    ? 'bg-amber-500/15 border-r-2 border-amber-500 text-amber-400 font-bold shadow-glow-amber'
+                    : 'text-amber-400/80 hover:bg-white/5 border-r-2 border-transparent font-medium'
                 }`}
               >
-                <div className={`w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-white overflow-hidden p-0.5 mb-1 transition-all ${
+                <div className={`w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#141824] overflow-hidden p-0.5 mb-1 transition-all ${
                   selectedCategory === eventCategory.id 
-                    ? 'ring-2 ring-amber-500 shadow-2xs scale-105' 
-                    : 'border-2 border-amber-300/80 shadow-2xs'
+                    ? 'ring-2 ring-amber-500 shadow-glow-amber scale-105' 
+                    : 'border border-amber-500/30'
                 }`}>
                   <img
                     src={getImageSrc(eventCategory.image || '/dishes/28.jpg')}
@@ -108,10 +108,10 @@ export default function PosPage() {
                     loading="lazy"
                   />
                 </div>
-                <span className="text-[10px] sm:text-[11px] leading-tight text-center font-bold text-amber-900 line-clamp-2 px-0.5">
+                <span className="text-[10px] sm:text-[11px] leading-tight text-center font-bold text-amber-400 line-clamp-2 px-0.5">
                   ⭐ Event Menu
                 </span>
-                <span className="text-[9px] text-amber-700 mt-0.5 font-mono font-semibold">
+                <span className="text-[9px] text-amber-500/80 mt-0.5 font-mono font-semibold">
                   {products.filter((p) => p.category_id === eventCategory.id).length}
                 </span>
               </button>
@@ -122,12 +122,12 @@ export default function PosPage() {
               onClick={() => setSelectedCategory('all')}
               className={`w-full py-2.5 px-1.5 flex flex-col items-center justify-center transition-all ${
                 selectedCategory === 'all'
-                  ? 'bg-white border-r-2 border-zinc-900 text-zinc-950 font-semibold shadow-2xs'
-                  : 'text-zinc-500 hover:bg-zinc-100/70 border-r-2 border-transparent font-medium'
+                  ? 'bg-emerald-500/15 border-r-2 border-emerald-500 text-emerald-400 font-black shadow-glow-emerald'
+                  : 'text-slate-400 hover:text-white hover:bg-white/5 border-r-2 border-transparent font-medium'
               }`}
             >
               <div className={`w-10 h-10 sm:w-11 sm:h-11 rounded-xl overflow-hidden p-0.5 mb-1 transition-all ${
-                selectedCategory === 'all' ? 'ring-1 ring-zinc-900/20 shadow-2xs bg-zinc-950' : 'bg-zinc-900'
+                selectedCategory === 'all' ? 'ring-2 ring-emerald-500 shadow-glow-emerald bg-[#141824]' : 'bg-[#141824] border border-[#23293D]'
               }`}>
                 <img 
                   src="/logo.png" 
@@ -138,7 +138,7 @@ export default function PosPage() {
               <span className="text-[10px] sm:text-[11px] leading-tight text-center">
                 All
               </span>
-              <span className="text-[9px] text-zinc-400 mt-0.5 font-mono">
+              <span className="text-[9px] text-slate-500 mt-0.5 font-mono">
                 {products.length}
               </span>
             </button>
@@ -155,12 +155,12 @@ export default function PosPage() {
                   onClick={() => setSelectedCategory(c.id)}
                   className={`w-full py-2.5 px-1.5 flex flex-col items-center justify-center transition-all ${
                     isSelected
-                      ? 'bg-white border-r-2 border-zinc-900 text-zinc-950 font-semibold shadow-2xs'
-                      : 'text-zinc-500 hover:bg-zinc-100/70 border-r-2 border-transparent font-medium'
+                      ? 'bg-emerald-500/15 border-r-2 border-emerald-500 text-emerald-400 font-black shadow-glow-emerald'
+                      : 'text-slate-400 hover:text-white hover:bg-white/5 border-r-2 border-transparent font-medium'
                   }`}
                 >
-                  <div className={`w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-white overflow-hidden p-0.5 mb-1 transition-all ${
-                    isSelected ? 'ring-1 ring-zinc-900/20 shadow-2xs' : 'border border-zinc-200/50'
+                  <div className={`w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#141824] overflow-hidden p-0.5 mb-1 transition-all ${
+                    isSelected ? 'ring-2 ring-emerald-500 shadow-glow-emerald' : 'border border-[#23293D]'
                   }`}>
                     {catImg ? (
                       <img
@@ -176,14 +176,14 @@ export default function PosPage() {
                         }}
                       />
                     ) : null}
-                    <div className={`w-full h-full bg-zinc-100 rounded-lg flex items-center justify-center text-zinc-400 ${catImg ? 'hidden' : 'flex'}`}>
+                    <div className={`w-full h-full bg-[#141824] rounded-lg flex items-center justify-center text-slate-500 ${catImg ? 'hidden' : 'flex'}`}>
                       <Utensils className="w-4 h-4 opacity-40" />
                     </div>
                   </div>
                   <span className="text-[10px] sm:text-[11px] leading-tight text-center line-clamp-2 px-0.5">
                     {c.name}
                   </span>
-                  <span className="text-[9px] text-zinc-400 mt-0.5 font-mono">
+                  <span className="text-[9px] text-slate-500 mt-0.5 font-mono">
                     {catCount}
                   </span>
                 </button>
@@ -192,14 +192,14 @@ export default function PosPage() {
           </aside>
 
           {/* Right Content Area: Category Header + Product Cards */}
-          <main className="flex-1 flex flex-col overflow-y-auto bg-zinc-50 p-2.5 sm:p-4 pb-32 md:pb-6">
+          <main className="flex-1 flex flex-col overflow-y-auto bg-[#0A0C10] p-2.5 sm:p-4 pb-32 md:pb-6">
             {/* Category Header */}
-            <div className="flex items-center justify-between pb-2.5 mb-2.5 border-b border-zinc-200/70">
+            <div className="flex items-center justify-between pb-2.5 mb-2.5 border-b border-[#1E2333]">
               <div>
-                <h2 className="font-bold text-zinc-900 text-sm sm:text-base tracking-tight">
+                <h2 className="font-bold text-white text-sm sm:text-base tracking-tight">
                   {activeCategoryObj.name}
                 </h2>
-                <p className="text-[11px] text-zinc-400 mt-0.5">
+                <p className="text-[11px] text-slate-400 mt-0.5">
                   {filteredProducts.length} {filteredProducts.length === 1 ? 'item' : 'items'} available
                 </p>
               </div>
@@ -207,7 +207,7 @@ export default function PosPage() {
               {selectedCategory !== 'all' && (
                 <button
                   onClick={() => setSelectedCategory('all')}
-                  className="text-xs font-medium text-zinc-600 hover:text-zinc-950 bg-white border border-zinc-200 px-2.5 py-1 rounded-lg transition"
+                  className="text-xs font-semibold text-slate-300 hover:text-white bg-[#141824] hover:bg-[#181D2C] border border-[#23293D] px-2.5 py-1 rounded-lg transition"
                 >
                   View All
                 </button>
@@ -216,13 +216,13 @@ export default function PosPage() {
 
             {/* Empty State */}
             {filteredProducts.length === 0 ? (
-              <div className="h-64 flex flex-col items-center justify-center text-zinc-400">
+              <div className="h-64 flex flex-col items-center justify-center text-slate-500">
                 <Utensils className="w-8 h-8 opacity-30 mb-2" />
-                <p className="text-sm font-semibold text-zinc-700">No dishes found</p>
-                <p className="text-xs text-zinc-400 mt-0.5">Try searching for something else or pick another category</p>
+                <p className="text-sm font-semibold text-slate-300">No dishes found</p>
+                <p className="text-xs text-slate-500 mt-0.5">Try searching for something else or pick another category</p>
                 <button
                   onClick={() => { setSelectedCategory('all'); setSearchQuery(''); }}
-                  className="mt-3 px-3 py-1.5 bg-zinc-900 text-white text-xs font-semibold rounded-xl"
+                  className="mt-3 px-3 py-1.5 bg-emerald-500 text-slate-950 text-xs font-bold rounded-xl shadow-glow-emerald"
                 >
                   Show All Dishes
                 </button>
