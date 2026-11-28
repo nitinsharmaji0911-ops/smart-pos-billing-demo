@@ -778,6 +778,192 @@ export const api = {
       localStorage.setItem(STORAGE_KEYS.WHATSAPP, JSON.stringify(data));
     } catch (e) {}
     return { ok: true };
+  },
+
+  // Staff & Captains
+  getStaff: async () => {
+    const remote = await request("/staff");
+    if (remote && Array.isArray(remote)) return remote;
+    return [
+      { id: 1, name: 'Mason Brooks', role: 'Store Manager', pin: '1234' },
+      { id: 2, name: 'Captain Ramesh', role: 'Floor Captain', pin: '2345' },
+      { id: 3, name: 'Sunita K.', role: 'Head Cashier', pin: '3456' },
+      { id: 4, name: 'Chef Anand', role: 'Kitchen Chef', pin: '4567' }
+    ];
+  },
+
+  // CRM & Customer Loyalty
+  getCustomers: async (search = "") => {
+    const remote = await request(`/customers?search=${encodeURIComponent(search)}`);
+    if (remote && Array.isArray(remote)) return remote;
+    try {
+      const saved = localStorage.getItem("ice_fire_customers");
+      const list = saved ? JSON.parse(saved) : [
+        { id: 1, name: "Rahul Sharma", phone: "9876543210", visits: 12, loyalty_points: 340, total_spent: 4200 },
+        { id: 2, name: "Priya Patel", phone: "9823456789", visits: 8, loyalty_points: 190, total_spent: 2850 },
+        { id: 3, name: "Amit Verma", phone: "9811223344", visits: 5, loyalty_points: 120, total_spent: 1750 }
+      ];
+      if (!saved) localStorage.setItem("ice_fire_customers", JSON.stringify(list));
+      if (!search) return list;
+      return list.filter(c => c.phone?.includes(search) || c.name?.toLowerCase().includes(search.toLowerCase()));
+    } catch (e) {
+      return [];
+    }
+  },
+
+  createCustomer: async (customerData) => {
+    const remote = await request("/customers", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(customerData)
+    });
+    if (remote) return remote;
+    try {
+      const saved = localStorage.getItem("ice_fire_customers");
+      const list = saved ? JSON.parse(saved) : [];
+      const newCust = {
+        id: Date.now(),
+        name: customerData.name || "Guest",
+        phone: customerData.phone || "",
+        visits: 1,
+        loyalty_points: customerData.loyalty_points || 50,
+        total_spent: 0
+      };
+      list.unshift(newCust);
+      localStorage.setItem("ice_fire_customers", JSON.stringify(list));
+      return { ok: true, customer: newCust };
+    } catch (e) {
+      return { ok: true, customer: customerData };
+    }
+  },
+
+  // Offers & Coupons
+  getCoupons: async () => {
+    const remote = await request("/coupons");
+    if (remote && Array.isArray(remote)) return remote;
+    return [
+      { id: 1, code: "FLAT50", discount_type: "flat", discount_value: 50, min_order_value: 200, description: "Flat ₹50 OFF on orders above ₹200", active: 1 },
+      { id: 2, code: "EZO10", discount_type: "percent", discount_value: 10, min_order_value: 150, description: "10% Instant Discount on billing above ₹150", active: 1 },
+      { id: 3, code: "VIP20", discount_type: "percent", discount_value: 20, min_order_value: 300, description: "VIP 20% OFF for corporate diners", active: 1 }
+    ];
+  },
+
+  validateCoupon: async (code, subtotal) => {
+    const remote = await request("/coupons/validate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code, subtotal })
+    });
+    if (remote) return remote;
+    const defaultCoupons = [
+      { code: "FLAT50", discount_type: "flat", discount_value: 50, min_order_value: 200 },
+      { code: "EZO10", discount_type: "percent", discount_value: 10, min_order_value: 150 },
+      { code: "VIP20", discount_type: "percent", discount_value: 20, min_order_value: 300 }
+    ];
+    const found = defaultCoupons.find(c => c.code.toUpperCase() === String(code).trim().toUpperCase());
+    if (!found) return { ok: false, error: "Invalid coupon code" };
+    if (subtotal < found.min_order_value) {
+      return { ok: false, error: `Minimum order value ₹${found.min_order_value} required` };
+    }
+    const discount = found.discount_type === "percent" 
+      ? (subtotal * found.discount_value) / 100 
+      : found.discount_value;
+    return { ok: true, coupon: found, discount: Math.min(discount, subtotal) };
+  },
+
+  // Cash Register Drawer
+  getCashDrawer: async () => {
+    const remote = await request("/cash-drawer");
+    if (remote) return remote;
+    try {
+      const saved = localStorage.getItem("ice_fire_cash_drawer");
+      return saved ? JSON.parse(saved) : {
+        openingBalance: 2000,
+        currentBalance: 2300,
+        entries: [
+          { id: 1, type: "opening", category: "opening", amount: 2000, staff_name: "Mason Brooks", notes: "Shift morning float", created_at: new Date().toISOString() }
+        ]
+      };
+    } catch (e) {
+      return { openingBalance: 2000, currentBalance: 2000, entries: [] };
+    }
+  },
+
+  addCashDrawerEntry: async (entry) => {
+    const remote = await request("/cash-drawer/entry", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(entry)
+    });
+    if (remote) return remote;
+    try {
+      const saved = localStorage.getItem("ice_fire_cash_drawer");
+      const data = saved ? JSON.parse(saved) : { openingBalance: 2000, currentBalance: 2000, entries: [] };
+      const amount = Number(entry.amount || 0);
+      if (entry.type === "in") data.currentBalance += amount;
+      else if (entry.type === "out") data.currentBalance -= amount;
+      data.entries.unshift({ id: Date.now(), ...entry, created_at: new Date().toISOString() });
+      localStorage.setItem("ice_fire_cash_drawer", JSON.stringify(data));
+      return { ok: true, data };
+    } catch (e) {
+      return { ok: true };
+    }
+  },
+
+  reconcileCashDrawer: async (reconciliation) => {
+    const remote = await request("/cash-drawer/reconcile", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(reconciliation)
+    });
+    if (remote) return remote;
+    return { ok: true, message: "Cash drawer balanced successfully" };
+  },
+
+  // Inventory & Raw Materials BOM
+  getRawInventory: async () => {
+    const remote = await request("/inventory/raw");
+    if (remote && Array.isArray(remote)) return remote;
+    return [
+      { id: 1, name: "Amul Cheese Block", unit: "kg", stock_qty: 14.5, min_alert_qty: 5, cost_per_unit: 480 },
+      { id: 2, name: "Paneer Fresh Malai", unit: "kg", stock_qty: 8.2, min_alert_qty: 4, cost_per_unit: 360 },
+      { id: 3, name: "Jumbo Sandwich Bread", unit: "packets", stock_qty: 24, min_alert_qty: 10, cost_per_unit: 45 },
+      { id: 4, name: "Burger Buns Sesame", unit: "packets", stock_qty: 18, min_alert_qty: 8, cost_per_unit: 35 },
+      { id: 5, name: "French Fries McCain 9mm", unit: "kg", stock_qty: 12.0, min_alert_qty: 5, cost_per_unit: 160 },
+      { id: 6, name: "Pizza Sauce Italian", unit: "kg", stock_qty: 6.5, min_alert_qty: 3, cost_per_unit: 220 },
+      { id: 7, name: "Mozzarella Diced Cheese", unit: "kg", stock_qty: 9.0, min_alert_qty: 4, cost_per_unit: 540 },
+      { id: 8, name: "Maggie Noodles Bricks", unit: "units", stock_qty: 45, min_alert_qty: 15, cost_per_unit: 14 }
+    ];
+  },
+
+  addRawStock: async (id, qty, cost) => {
+    const remote = await request("/inventory/raw/restock", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id, qty, cost })
+    });
+    if (remote) return remote;
+    return { ok: true };
+  },
+
+  // Kitchen Status Update
+  updateKitchenStatus: async (orderId, itemId, status) => {
+    const remote = await request(`/kitchen/item/${itemId}/status`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status })
+    });
+    if (remote) return remote;
+    try {
+      const orders = getLocalOrders();
+      const ord = orders.find(o => o.id === Number(orderId));
+      if (ord && ord.items) {
+        const item = ord.items.find(i => i.id === Number(itemId));
+        if (item) item.kitchen_status = status;
+        localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(orders));
+      }
+    } catch (e) {}
+    return { ok: true, status };
   }
 };
 
